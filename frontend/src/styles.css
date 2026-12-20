@@ -193,3 +193,15 @@ nav a.nav-contact{gap:7px;border:1px solid var(--accent);border-radius:5px;color
 #root>header .brand{display:block;font-size:25px;line-height:1.18;letter-spacing:-.045em;max-width:100%;padding:0 8px;min-height:0}
 #root>header .brand span{display:inline-flex;width:auto;height:21px;padding:0 5px;margin:0 0 0 3px;vertical-align:middle;font-size:10px;line-height:1;letter-spacing:.04em}
 }
+
+/* Analytical surfaces: retain the editorial identity, increase data density. */
+main .cards{gap:12px;margin:12px 0 22px}
+main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{background:#fff;border:1px solid #d5dfe5;border-radius:7px;padding:16px;box-shadow:0 1px 2px #173b5608}
+main .cards .metric{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(27px,3vw,42px);font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.15;margin:10px 0 8px;color:var(--ink)}
+main .cards .muted{font-size:12px;line-height:1.45;margin:6px 0 0}
+main>.panel,main .grid>.panel,main .market>.panel{background:#fff;border:1px solid #d5dfe5;border-radius:7px;box-shadow:0 1px 2px #173b5608}
+main .panel h2{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:18px;font-weight:650;letter-spacing:-.02em}
+main .notice{font-size:12px;padding:8px 12px;background:#f1ecdf}
+main .ranking td,main .ranking th{font-variant-numeric:tabular-nums;padding-block:9px}
+@media(min-width:1000px){main .hero{padding:14px 0 18px;margin-bottom:12px}main .hero h1{font-size:clamp(32px,3.3vw,48px)}main .hero p{margin:8px 0}main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{padding:16px;min-height:0}}
+@media(max-width:760px){main .cards{gap:9px}main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{padding:12px}main .cards .metric{font-size:clamp(24px,7vw,32px)}}
