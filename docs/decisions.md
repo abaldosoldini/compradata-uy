@@ -8,3 +8,4 @@
 | 2026-12-20 | Evitar login e IA en producción. | Acceso público, bajo costo y simplicidad. | Adoptada |
 | 2026-12-20 | No iniciar el frontend ni modificar bases hasta cerrar la auditoría. | Evitar indicadores sin fundamento. | Adoptada |
 | 2026-12-20 | No versionar archivos masivos ni credenciales. | Seguridad y mantenimiento del repositorio. | Adoptada |
+| 2026-12-20 | Utilizar Python y SQL en lugar de R para el MVP. | Reducir complejidad y calcular indicadores directamente en PostgreSQL. | Adoptada |
