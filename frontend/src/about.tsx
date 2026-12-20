@@ -16,7 +16,7 @@ export function About(){return <article className="about">
  <section className="case-section" aria-labelledby="case-heading">
   <div className="case-lead"><div><p className="eyebrow">Caso de estudio</p><h2 id="case-heading">De datos abiertos a una herramienta de consulta</h2></div><p>El objetivo es transformar archivos de contratación complejos en información que empresas, analistas y ciudadanía puedan explorar sin conocimientos técnicos ni registro.</p></div>
   <dl className="case-stats"><div><dt>Procedimientos reconciliados</dt><dd>161.054</dd></div><div><dt>Ítems de llamados y adjudicaciones</dt><dd>805.982</dd></div><div><dt>Archivos de origen</dt><dd>2025–2026</dd></div></dl>
-  <p className="muted">Cifras de la auditoría de las dos descargas al 20/12/2026. No equivalen al universo nacional ni a conteos anuales.</p>
+  <p className="muted">Cifras correspondientes a los datos procesados de las fuentes oficiales de 2025 y 2026, verificados al 20/12/2026. La cobertura depende de la información publicada en dichas fuentes. Estos totales corresponden a los archivos procesados, no a los indicadores anuales.</p>
   <h3>Cómo está construido</h3><ol className="case-pipeline">{stages.map(([name,tech,desc])=><li key={name}><span className="stage-name">{name}</span><strong>{tech}</strong><p>{desc}</p></li>)}</ol>
   <h3>Decisiones que respaldan el resultado</h3><div className="evidence-grid">
    <div><h4>Ingeniería de datos</h4><p>Reconciliación por identificador entre origen y base; conservación de los valores faltantes en lugar de inventar categorías o fechas.</p><a href={repo+'/blob/main/docs/completitud_archivos.md'}>Ver auditoría de completitud →</a></div>
