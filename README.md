@@ -48,7 +48,7 @@ La cobertura efectiva, periodicidad y condiciones de reutilización de cada desc
 
 ## Stack previsto
 
-R para auditoría estadística; SQL/PostgreSQL para almacenamiento y agregación; n8n para ETL; React, TypeScript y Apache ECharts para la futura interfaz. Estas elecciones están sujetas a validación de volumen, costo y mantenimiento.
+Python para lectura, auditoría y transformación de archivos; SQL/PostgreSQL para almacenamiento, agregación e indicadores estadísticos; n8n para automatización de actualizaciones; React, TypeScript y Apache ECharts para la futura interfaz. R queda fuera del MVP y podrá evaluarse para análisis avanzados. Estas elecciones están sujetas a validación de volumen, costo y mantenimiento.
 
 ## Datos y reproducibilidad
 
