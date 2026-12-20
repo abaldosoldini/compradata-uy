@@ -13,5 +13,6 @@ REFRESH MATERIALIZED VIEW indicadores.cache_busqueda_llamados;
 REFRESH MATERIALIZED VIEW indicadores.cache_comparacion_mensual;
 REFRESH MATERIALIZED VIEW indicadores.cache_corte_comparacion;
 REFRESH MATERIALIZED VIEW indicadores.cache_fechas_mensuales;
+REFRESH MATERIALIZED VIEW indicadores.cache_articulos_adjudicados;
 COMMIT;
 
