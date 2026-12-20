@@ -1,5 +1,4 @@
 import {useEffect,useRef,useState} from 'react';
-import * as echarts from 'echarts';
 import {rpc} from './services/api';
 
 export type Row=Record<string,string|number|null>;
@@ -24,7 +23,8 @@ function CompareTrend({earlier,later,metric,setMetric}:{earlier:PeriodData,later
   const months=earlier.monthly.map(row=>Number(String(row.mes).slice(5,7))-1);
   const ref=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if(!ref.current)return;
+    let cleanup=()=>{};let disposed=false;
+    void import('./charts').then(echarts=>{if(disposed||!ref.current)return;
     const chart=echarts.init(ref.current);
     const values=(rows:Row[])=>months.map(i=>{
       const month=rows.find(r=>String(r.mes).slice(5,7)===String(i+1).padStart(2,'0'));
@@ -41,7 +41,8 @@ function CompareTrend({earlier,later,metric,setMetric}:{earlier:PeriodData,later
         {name:'2026',type:'bar',data:values(later.monthly),itemStyle:{borderRadius:[3,3,0,0]},barMaxWidth:24}]
     });
     const observer=new ResizeObserver(()=>chart.resize());observer.observe(ref.current);
-    return()=>{observer.disconnect();chart.dispose()};
+    cleanup=()=>{observer.disconnect();chart.dispose()};});
+    return()=>{disposed=true;cleanup()};
   },[earlier,later,metric]);
   return <section className="panel compare-panel">
     <div className="compare-heading"><h2>Evolución mensual</h2>
@@ -53,7 +54,7 @@ function CompareTrend({earlier,later,metric,setMetric}:{earlier:PeriodData,later
     <div ref={ref} role="img" aria-label={'Comparación mensual de '+metric+' en 2025 y 2026'} style={{width:'100%',height:320}}/>
     <details className="compare-details"><summary>Ver cifras del gráfico</summary>
       <table className="compare-table"><thead><tr><th>Mes</th><th>2025</th><th>2026</th></tr></thead><tbody>
-      {months.map((m,i)=><tr key={m}><td>{MONTHS[m]}</td><td>{fmt(earlier.monthly[i]?.[metric])}</td><td>{fmt(later.monthly[i]?.[metric])}</td></tr>)}
+      {months.map((m,i)=><tr key={m}><td>{MONTHS[m]}</td><td>{fmt(earlier.monthly.find(r=>Number(String(r.mes).slice(5,7))===m+1)?.[metric])}</td><td>{fmt(later.monthly.find(r=>Number(String(r.mes).slice(5,7))===m+1)?.[metric])}</td></tr>)}
       </tbody></table>
     </details>
   </section>
