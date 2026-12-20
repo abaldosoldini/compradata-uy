@@ -4,6 +4,7 @@ import * as echarts from 'echarts';
 import {rpc} from './services/api';
 import './styles.css';
 import {AwardedProducts} from './awarded-products';
+import {CategoryModalities} from './category-modalities';
 import {Comparison,fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
 type Year=2025|2026;
 async function annual(year:Year):Promise<AnnualData>{
@@ -29,7 +30,7 @@ function Market({year,data}:{year:Year,data:AnnualData}){
   </div>
   {mode==='adjudicados'?<AwardedProducts key={year} year={year}/>:<>
    <Trend rows={data.monthly} summary={data.summary}/>
-   <Chart rows={data.categories} label="familia" value="llamados" title="Rubros solicitados" recordNote={'Último llamado con rubro registrado: '+fmtDate(data.summary.ultimo_rubro)+' · Un llamado puede pertenecer a varios rubros.'}/>
+   <CategoryModalities key={year} year={year}/>
    <Chart rows={data.modalities} label="modalidad_detalle" value="llamados" title="Llamados por modalidad" recordNote={'Último llamado registrado: '+fmtDate(data.summary.ultimo_llamado)}/>
   </>}
  </div>
