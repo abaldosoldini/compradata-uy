@@ -187,3 +187,9 @@ nav a.nav-contact{gap:7px;border:1px solid var(--accent);border-radius:5px;color
 #contacto,#fuentes{scroll-margin-top:24px}
 }
 @media(min-width:1000px) and (max-width:1250px){#root>main .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#root>main .guide{grid-template-columns:repeat(2,minmax(0,1fr))}.case-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact sidebar wordmark with inline country badge. */
+@media(min-width:1000px){
+#root>header .brand{display:block;font-size:25px;line-height:1.18;letter-spacing:-.045em;max-width:100%;padding:0 8px;min-height:0}
+#root>header .brand span{display:inline-flex;width:auto;height:21px;padding:0 5px;margin:0 0 0 3px;vertical-align:middle;font-size:10px;line-height:1;letter-spacing:.04em}
+}
