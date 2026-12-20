@@ -1,0 +1,12 @@
+-- Ejecutar como administrador de la base después de una importación exitosa.
+-- Las vistas originales se recalculan a una fecha coherente dentro de la transacción.
+-- Ejemplo: PGSSLMODE=require psql -X --set ON_ERROR_STOP=1 --file sql/refresh_indicadores.sql
+-- Configurar conexión de forma segura en la sesión (sin guardar credenciales en Git).
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+REFRESH MATERIALIZED VIEW indicadores.cache_resumen_anual;
+REFRESH MATERIALIZED VIEW indicadores.cache_evolucion_mensual;
+REFRESH MATERIALIZED VIEW indicadores.cache_categorias;
+REFRESH MATERIALIZED VIEW indicadores.cache_modalidades;
+REFRESH MATERIALIZED VIEW indicadores.cache_organismos;
+REFRESH MATERIALIZED VIEW indicadores.cache_proveedores;
+COMMIT;
