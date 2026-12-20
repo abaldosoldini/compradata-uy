@@ -1,0 +1,35 @@
+# Descargas y datos procesados (no versionar)
+data/raw/
+data/processed/
+data/cache/
+*.jsonl
+*.jsonl.gz
+*.tgz
+*.tar.gz
+*.zip
+*.sqlite
+*.db
+*.dump
+*.backup
+
+# Configuración y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+
+# Entornos y artefactos
+.Rhistory
+.RData
+.Rproj.user/
+node_modules/
+dist/
+build/
+coverage/
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
