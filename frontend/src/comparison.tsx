@@ -117,7 +117,7 @@ export function Comparison(){
         <label>Hasta<select value={end} onChange={e=>setRange({...range,hasta:Number(e.target.value)})}>{months.filter(m=>m>=range.desde).map(m=><option key={m} value={m}>{MONTH_NAMES[m-1]}</option>)}</select></label>
         <button className="text-button reset-period" onClick={()=>setRange({desde:1,hasta:null})}>Restablecer período</button>
       </div>
-      <p className="muted period-explanation">Se excluye el mes de la última actualización de la fuente ({date}). La cobertura puede ser parcial.</p>
+      <p className="muted period-explanation">Se excluye el mes de la última actualización de la fuente ({date}). La cobertura de las compras públicas nacionales no está verificada.</p>
     </section>}
     {error&&<section className="panel compare-panel" role="alert">{error} <button onClick={()=>setRetry(r=>r+1)}>Reintentar</button></section>}
     {!error&&(!ready)&&<p role="status">Cargando comparación…</p>}

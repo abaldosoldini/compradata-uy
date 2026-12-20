@@ -1,5 +1,7 @@
 # Modalidades por rubro solicitado
 
+> **Actualización:** esta documentación describe la validación inicial, previa a la reconciliación integral. Consultá la [auditoría de completitud](completitud_archivos.md) para los totales posteriores.
+
 El gráfico de Mercado representa la participación de cada modalidad dentro de la familia oficial del catálogo de ARCE en los llamados publicados. El denominador es el número de OCID distintos con artículos asociados a la familia, según el año de inicio del llamado. Un llamado con varios artículos del mismo rubro cuenta una vez; si pertenece a varias familias, cuenta una vez en cada una.
 
 Se mantienen cinco modalidades principales con colores constantes por año; las demás se agrupan visualmente en «Otras modalidades», con detalle completo al seleccionar un rubro. La ausencia de familia o modalidad se identifica explícitamente. La participación no mide gasto, cantidad física ni adjudicaciones. La suma de llamados entre rubros no constituye el total nacional.

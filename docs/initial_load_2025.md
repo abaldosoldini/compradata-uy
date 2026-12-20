@@ -1,5 +1,7 @@
 # Histórico de 2025 y comparación anual
 
+> **Actualización:** esta documentación describe la validación inicial, previa a la reconciliación integral. Consultá la [auditoría de completitud](completitud_archivos.md) para los totales posteriores.
+
 Carga ejecutada el 20/12/2026. Fuente: Agencia Reguladora de Compras Estatales (ARCE), formato OCDS, archivo anual compilado distribuido por el [Registro de Datos de Open Contracting Partnership](https://data.open-contracting.org/es/publication/43). Licencia de Datos Abiertos – Uruguay versión 0.1. El observatorio transforma, normaliza y agrega los datos. La cobertura no incluye necesariamente todas las compras públicas (ver política de publicación de ARCE y notas del registro).
 
 Archivo de entrada: `uruguay_releases_2025.jsonl(1).gz` (aportado por el responsable del proyecto). SHA-256: `e861c27472315a5758e99bbdca8b88c25f741bd66beec2b1aed1155f0e3174d1`.

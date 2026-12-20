@@ -1,5 +1,7 @@
 # Productos y servicios adjudicados
 
+> **Actualización:** esta documentación describe la validación inicial, previa a la reconciliación integral. Consultá la [auditoría de completitud](completitud_archivos.md) para los totales posteriores.
+
 La sección Mercado distingue las decisiones de adjudicación activas de los llamados publicados. Los productos y servicios se identifican mediante el código del catálogo ARCE registrado en cada artículo de una adjudicación.
 
 - Unidad de conteo: una decisión de adjudicación distinta (OCID e identificador de adjudicación) por código de artículo.

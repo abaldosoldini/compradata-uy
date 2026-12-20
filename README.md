@@ -4,7 +4,7 @@
 
 Compras Públicas UY (antes CompraData UY) es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Su versión actual explora datos de **2025 y 2026** y busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
 
-> **Estado:** observatorio público en versión piloto. Consulta de 2025 y 2026 y comparación por intervalos de meses equivalentes, con cobertura parcial. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
+> **Estado:** observatorio público en versión piloto. Consulta de 2025 y 2026 y comparación por intervalos de meses equivalentes, con las entidades normalizadas de ambos archivos oficiales plenamente reconciliadas. La cobertura nacional no está verificada. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
 
 ## Propósito
 
@@ -41,6 +41,9 @@ La cobertura efectiva, periodicidad y condiciones de reutilización de cada desc
 
 - [Fuentes de información](docs/sources.md)
 - [Metodología](docs/methodology.md)
+- [Auditoría de completitud y valores ausentes](docs/completitud_archivos.md)
+- [Productos y servicios adjudicados](docs/articulos_adjudicados.md)
+- [Modalidades por rubro solicitado](docs/modalidades_por_rubro.md)
 - [Calidad de datos](docs/data_quality.md)
 - [Carga histórica de 2025 y metodología de comparación](docs/initial_load_2025.md)
 - [Decisiones](docs/decisions.md)
