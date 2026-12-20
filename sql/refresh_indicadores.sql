@@ -9,4 +9,8 @@ REFRESH MATERIALIZED VIEW indicadores.cache_categorias;
 REFRESH MATERIALIZED VIEW indicadores.cache_modalidades;
 REFRESH MATERIALIZED VIEW indicadores.cache_organismos;
 REFRESH MATERIALIZED VIEW indicadores.cache_proveedores;
+REFRESH MATERIALIZED VIEW indicadores.cache_busqueda_llamados;
+REFRESH MATERIALIZED VIEW indicadores.cache_comparacion_mensual;
+REFRESH MATERIALIZED VIEW indicadores.cache_corte_comparacion;
 COMMIT;
+

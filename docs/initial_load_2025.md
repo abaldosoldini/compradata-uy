@@ -30,7 +30,15 @@ Esta importación es aditiva y reanudable para la misma fuente, no una sincroniz
 ## Interpretación en la interfaz
 
 - El selector global cambia el universo de todas las secciones, incluido el explorador.
-- La vista Comparar presenta conteos absolutos por indicador, meses, rubros y modalidades. Permite elegir un indicador por vez.
+- La vista Comparar permite elegir un intervalo inclusivo de meses calendario idéntico para 2025 y 2026. El valor inicial comprende enero hasta el mes anterior a la última actualización de los registros (enero–noviembre con corte 15/12/2026). Los meses parciales se excluyen de ambos años. Conteos de organismos y proveedores distintos se calculan como unión de identificadores del rango, no como suma de únicos mensuales. Todos los gráficos y distribuciones se filtran por el mismo intervalo; la comparación de períodos equivalentes no elimina sesgos de cobertura.
 - La cobertura de 2026 es parcial (74.470 procedimientos que se habían cargado de los 78.179 del archivo auditado originalmente; última actualización almacenada 15/12/2026). Diciembre de 2026 está incompleto. La cobertura 2025 también es limitada por el universo publicado y las fechas de actualización.
 - No se publican porcentajes de variación interanual, estimaciones nacionales ni conclusiones de crecimiento. Un llamado puede pertenecer a varias familias; los conteos por categoría no son aditivos.
 - Los conteos por proveedor representan adjudicaciones activas, no gasto o facturación.
+
+## Comparación por período (20/12/2026)
+
+La migración `sql/comparacion_periodo.sql` crea agregados mensuales privados por organismo, proveedor, rubro y modalidad, y un corte de actualización basado en `fecha_release`. La RPC de lectura `obtener_comparacion_periodo(p_mes_desde,p_mes_hasta)` usa esos agregados y la evolución mensual existente. Las fechas se agrupan conforme a los criterios originales. Los dos años se devuelven en una sola respuesta; parámetros fuera de los meses comparables no devuelven indicadores. Tras cada carga, ejecutar `sql/refresh_indicadores.sql` para actualizar todas las cachés.
+
+Validación con el rol público: de enero a noviembre, 2025 registra 25.785 llamados, 93.679 adjudicaciones activas, 266 organismos y 7.595 proveedores; 2026 registra 22.325, 87.840, 272 y 7.893 respectivamente. Marzo–junio fue contrastado contra las vistas fuente y coincidió en los cuatro indicadores para ambos años. La suma por modalidad coincide con los llamados del rango.
+
+El explorador utiliza una caché privada de llamados (sql/cache_busqueda.sql) con descripciones y familias de artículos preagrupadas. Conserva la firma y los filtros de búsqueda existentes. Las consultas públicas sin texto y con «papel» fueron validadas con 25 resultados dentro del límite de 3 segundos. La caché se refresca junto a los indicadores.

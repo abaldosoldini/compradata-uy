@@ -50,3 +50,12 @@ main .hero button.text-button,main .hero button.text-button:hover{background:tra
 .compare-details{margin-top:14px;color:var(--muted);font-size:13px}
 .compare-details summary{cursor:pointer;color:#356b91}
 @media(max-width:760px){.period-bar{margin-bottom:10px;gap:8px}.period-control{gap:9px}.segmented button{font-size:12px;padding:8px 11px}.comparison{gap:12px}.comparison .compare-panel{padding:14px}.compare-table th,.compare-table td{padding:10px 5px;font-size:13px}.summary-table tbody th{font-size:12px}.summary-table tbody td{font-size:19px}.compare-heading{gap:10px}.compare-heading h2{font-size:23px}}
+
+/* Same period in both years: two compact, native calendar-month controls. */
+.compare-filter{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.compare-filter label{display:grid;gap:5px;font-size:13px;font-weight:650;color:var(--muted);flex:0 1 180px}
+.compare-filter select{font:inherit;font-size:15px;color:var(--ink);background:#fffdf8;border:1px solid var(--rule);border-radius:5px;padding:10px 12px;min-height:42px;width:100%}
+.reset-period{min-height:42px;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.period-explanation{margin:12px 0 0}
+.range-caption{font-size:13px;font-weight:650;color:var(--muted)}
+@media(max-width:760px){.compare-filter{gap:10px}.compare-filter label{flex:1 1 125px;min-width:0}.reset-period{min-height:30px;padding-left:0}.compare-filter select{font-size:16px}}
