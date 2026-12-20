@@ -18,3 +18,6 @@ main .hero button.text-button,main .hero button.text-button:hover{background:tra
 /* Uruguay: celeste, azul profundo y acento solar */
 :root{--paper:#faf8f3;--ink:#173b56;--rule:#cbd6df;--accent:#356b91;--muted:#526575}
 .brand span{color:#8a6a2e}nav button.selected{border-bottom-color:#65a9d7}.eyebrow{color:#356b91!important}.badge{background:#eaf3f9;color:var(--ink)}main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{border-color:#a5b5c2}main .guide-card{border-color:#a5b5c2;border-top-color:#65a9d7}main .guide-card:hover{background:#eaf3f9;border-color:#356b91}main .hero button.text-button,main .hero button.text-button:hover{color:#356b91}.pipeline div{background:#eaf3f9}.notice{background:#f1eadb;border-left-color:#b89a54}.guide-card b,.text-button{color:#356b91}
+
+/* Country badge */
+.brand{display:inline-flex;align-items:center;gap:10px}.brand span{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0;border:1px solid #65a9d7;border-radius:3px;background:#eaf3f9;color:#173b56;font-size:12px;font-weight:750;letter-spacing:.04em}
