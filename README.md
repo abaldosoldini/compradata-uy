@@ -1,2 +1,59 @@
-# compradata-uy
-Observatorio de inteligencia comercial de las contrataciones públicas de Uruguay, basado en datos abiertos oficiales.
+# CompraData UY
+
+**Inteligencia comercial de las contrataciones públicas de Uruguay.**
+
+CompraData UY es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Su primera versión se concentra en datos de **2026** y busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
+
+> **Estado:** investigación, adquisición y auditoría de fuentes. **Todavía no hay dashboard publicado ni indicadores finales validados.**
+
+## Propósito
+
+Transformar información pública en indicadores comprensibles y trazables para empresas, proveedores, analistas y ciudadanía. El proyecto también documenta el proceso técnico de construcción de un sistema reproducible.
+
+## Fuentes identificadas
+
+- **ARCE / OCDS:** datos estructurados de procedimientos y adjudicaciones; base de análisis inicial.
+- **Catálogo de artículos, servicios y obras de ARCE:** clasificación oficial por familia, subfamilia, clase, subclase y artículo.
+- **RSS de Compras Estatales:** publicaciones de llamados y actualizaciones; fuente complementaria.
+- **Observatorio de Compras Públicas de ARCE:** referencia metodológica para contrastar definiciones e indicadores.
+
+La cobertura efectiva, periodicidad y condiciones de reutilización de cada descarga deben verificarse antes de publicar cifras.
+
+## Alcance inicial
+
+1. Auditar la estructura y calidad de los datos de 2026.
+2. Comprobar la correspondencia de identificadores OCDS ↔ catálogo ARCE.
+3. Definir universos y fechas de referencia de cada indicador.
+4. Calcular series temporales, distribución por modalidad, organismos y categorías.
+5. Evaluar rankings de adjudicatarios y montos, evitando duplicaciones y sumas entre monedas incompatibles.
+6. Publicar un explorador web gratuito, sin registro ni IA en producción, una vez validados los indicadores.
+
+## Principios metodológicos
+
+- Diferenciar **procedimiento**, **convocatoria**, **adjudicación**, **contrato** y **artículo**.
+- No interpretar automáticamente todos los registros de un archivo denominado `2026` como procedimientos iniciados en ese año.
+- Evitar sumas de importes en monedas distintas sin una conversión documentada.
+- Conservar trazabilidad hasta los identificadores y documentos de origen.
+- Hacer explícitas las limitaciones de cobertura y las fechas de actualización.
+- Priorizar las clasificaciones oficiales de ARCE frente a categorías inferidas.
+
+## Documentación
+
+- [Fuentes de información](docs/sources.md)
+- [Metodología](docs/methodology.md)
+- [Calidad de datos](docs/data_quality.md)
+- [Decisiones](docs/decisions.md)
+- [Hoja de ruta](docs/roadmap.md)
+- [Obtención de datos](data/README.md)
+
+## Stack previsto
+
+R para auditoría estadística; SQL/PostgreSQL para almacenamiento y agregación; n8n para ETL; React, TypeScript y Apache ECharts para la futura interfaz. Estas elecciones están sujetas a validación de volumen, costo y mantenimiento.
+
+## Datos y reproducibilidad
+
+Los archivos masivos originales **no se versionan** en Git. Consultá [data/README.md](data/README.md) para las fuentes y convenciones. No se publican credenciales ni configuraciones secretas.
+
+## Licencias y atribución
+
+El código del repositorio se distribuye conforme a [LICENSE](LICENSE). **Las fuentes de datos tienen sus propias condiciones de uso**, que se deben verificar y respetar; la licencia de este repositorio no sustituye las de ARCE u otros publicadores.
