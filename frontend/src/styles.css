@@ -6,3 +6,11 @@ header{position:sticky;top:0;z-index:10;padding:14px max(3vw,16px)}.brand{backgr
 
 /* Visual guide */
 .hero{padding:16px 0 20px;margin-bottom:12px}.hero h1{font-size:clamp(30px,3.7vw,48px);margin:10px 0;max-width:1000px}.hero p{margin:10px 0;max-width:900px}.hero .text-button{background:transparent;color:var(--accent);padding:8px 0;text-decoration:underline;text-underline-offset:4px;font-weight:650}.cards{gap:14px;border:0;margin:12px 0 28px}.cards .panel,.cards .panel:last-child,.cards .panel:nth-child(2){background:#fffdf8;border:1px solid var(--rule);border-top:3px solid var(--ink);border-radius:6px;padding:16px;min-width:0}.cards .panel:nth-child(even){border-top-color:var(--accent)}.cards .metric{margin:8px 0}.cards .muted{font-size:12px}.guide-card{border:1px solid var(--rule);border-top:3px solid var(--ink);border-radius:6px;background:#fffdf8}.guide-card strong{font-size:23px}.guide-card b{font-size:13px}.grid>.panel,main>.panel{border:1px solid var(--rule);border-radius:6px;background:#fffdf8;padding:20px;margin-bottom:16px}.grid{grid-template-columns:minmax(0,1fr)}.section-heading h2{margin:12px 0}.notice{margin-bottom:8px}nav{flex-wrap:wrap}@media(max-width:760px){.cards{gap:10px}.cards .panel,.cards .panel:last-child,.cards .panel:nth-child(2){padding:12px}.hero h1{font-size:32px}.guide-card{padding:16px}.grid>.panel,main>.panel{padding:12px}}
+
+/* Editorial information cards */
+main .cards{gap:16px;border:0}
+main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{border:1px dashed #9caea5;border-radius:6px;background:#fffdf8;padding:18px}
+main .guide-card{border:1px dashed #9caea5;border-top:2px solid #245c62;border-radius:6px;background:#fffdf8}
+main .guide-card:hover{background:#edf1e9;border-color:#245c62}
+main .hero button.text-button,main .hero button.text-button:hover{background:transparent;color:#245c62;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+@media(max-width:760px){main .cards{gap:10px}main .cards .panel,main .cards .panel:nth-child(2),main .cards .panel:last-child{padding:12px}}
