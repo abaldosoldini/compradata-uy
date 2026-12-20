@@ -172,3 +172,18 @@ table{max-width:100%}td,th{overflow-wrap:anywhere}.compare-details summary,.meth
 @media(max-width:760px){.project-introduction{padding:22px 18px}.project-introduction .profile-actions .primary-link{width:100%}}
 
 nav a.nav-contact{gap:7px;border:1px solid var(--accent);border-radius:5px;color:var(--ink);margin:2px 0 4px 6px;min-height:44px}nav a.nav-contact:hover{background:#eaf3f9}#contacto,#fuentes{scroll-margin-top:160px}@media(max-width:760px){nav a.nav-contact{grid-column:1/-1;margin:4px 0 6px}#contacto,#fuentes{scroll-margin-top:16px}}
+
+/* Reversible desktop sidebar layout; mobile navigation unchanged. */
+@media(min-width:1000px){
+:root{--sidebar-width:224px}
+#root>header{position:fixed;inset:0 auto 0 0;width:var(--sidebar-width);height:100dvh;overflow-y:auto;align-items:stretch;justify-content:flex-start;gap:26px;padding:28px 16px 18px;border-bottom:0;border-right:1px solid var(--rule);background:#fffdf8}
+#root>header .brand{font-size:27px;line-height:1.12;white-space:normal;padding:0 8px;text-align:left}
+#root>header .brand span{display:inline-block;margin:8px 0 0 5px}
+#root>header nav{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:6px;flex:1;padding-top:18px}
+#root>header nav a{justify-content:flex-start;text-align:left;text-transform:none;letter-spacing:0;font-size:14px;border:0;border-left:3px solid transparent;border-radius:5px;padding:12px 14px}
+#root>header nav a.selected{background:#eaf3f9;border-left-color:var(--accent);color:var(--ink)}
+#root>header nav a.nav-contact{margin:auto 0 0;border:1px solid var(--accent);justify-content:center;flex-shrink:0}
+#root>main{width:calc(100% - var(--sidebar-width));max-width:1320px;margin-left:calc(var(--sidebar-width) + max(0px,(100% - var(--sidebar-width) - 1320px)/2));margin-right:auto;padding:28px clamp(20px,3vw,44px);min-width:0}
+#contacto,#fuentes{scroll-margin-top:24px}
+}
+@media(min-width:1000px) and (max-width:1250px){#root>main .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#root>main .guide{grid-template-columns:repeat(2,minmax(0,1fr))}.case-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
