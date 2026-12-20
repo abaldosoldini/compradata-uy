@@ -170,3 +170,5 @@ table{max-width:100%}td,th{overflow-wrap:anywhere}.compare-details summary,.meth
 .project-author{border-top:1px solid var(--rule);padding:18px 0 0;color:var(--muted);font-size:14px}
 .project-author p{margin:0}
 @media(max-width:760px){.project-introduction{padding:22px 18px}.project-introduction .profile-actions .primary-link{width:100%}}
+
+nav a.nav-contact{gap:7px;border:1px solid var(--accent);border-radius:5px;color:var(--ink);margin:2px 0 4px 6px;min-height:44px}nav a.nav-contact:hover{background:#eaf3f9}#contacto,#fuentes{scroll-margin-top:160px}@media(max-width:760px){nav a.nav-contact{grid-column:1/-1;margin:4px 0 6px}#contacto,#fuentes{scroll-margin-top:16px}}
