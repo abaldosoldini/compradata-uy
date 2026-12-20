@@ -5,6 +5,7 @@ import {rpc} from './services/api';
 export type Row=Record<string,string|number|null>;
 export type AnnualData={summary:Row,monthly:Row[],categories:Row[],modalities:Row[],buyers:Row[],suppliers:Row[]};
 export const fmt=(n:unknown)=>n==null?'—':Number(n).toLocaleString('es-UY');
+export const fmtDate=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('/'):'Sin registros';
 export const metrics=[
   ['llamados','Llamados','Procesos con llamado iniciado en el año.'],
   ['adjudicaciones','Adjudicaciones activas','Decisiones de adjudicación registradas en el año.'],
@@ -48,7 +49,7 @@ function CompareTrend({earlier,later,metric,setMetric}:{earlier:PeriodData,later
       <button aria-pressed={metric==='llamados'} onClick={()=>setMetric('llamados')}>Llamados</button>
       <button aria-pressed={metric==='adjudicaciones'} onClick={()=>setMetric('adjudicaciones')}>Adjudicaciones</button>
     </div></div>
-    <p className="muted">Eventos registrados en los meses seleccionados de cada año.</p>
+    <p className="muted">{metric==='llamados'?'Último llamado':'Última adjudicación activa'} del período · 2025: {fmtDate(earlier.summary[metric==='llamados'?'ultimo_llamado':'ultima_adjudicacion'])} · 2026: {fmtDate(later.summary[metric==='llamados'?'ultimo_llamado':'ultima_adjudicacion'])}</p>
     <div ref={ref} role="img" aria-label={'Comparación mensual de '+metric+' en 2025 y 2026'} style={{width:'100%',height:320}}/>
     <details className="compare-details"><summary>Ver cifras del gráfico</summary>
       <table className="compare-table"><thead><tr><th>Mes</th><th>2025</th><th>2026</th></tr></thead><tbody>
@@ -76,7 +77,7 @@ function Distribution({earlier,later,dimension,setDimension}:{earlier:PeriodData
         <button aria-pressed={dimension==='modalities'} onClick={()=>setDimension('modalities')}>Modalidades</button>
       </div>
     </div>
-    <p className="muted">{dimension==='categories'?'Un llamado puede pertenecer a más de un rubro.':'Los conteos se agrupan según la modalidad registrada.'}</p>
+    <p className="muted">Último llamado del período · 2025: {fmtDate(earlier.summary[dimension==='categories'?'ultimo_rubro':'ultimo_llamado'])} · 2026: {fmtDate(later.summary[dimension==='categories'?'ultimo_rubro':'ultimo_llamado'])}{dimension==='categories'&&<><br/>Un llamado puede pertenecer a más de un rubro.</>}</p>
     <div className="table"><table className="compare-table"><thead><tr><th>{dimension==='categories'?'Rubro':'Modalidad'}</th><th>2025</th><th>2026</th></tr></thead><tbody>
       {sorted.map((r,i)=><tr key={i}><td>{r.name}</td><td>{fmt(r.a)}</td><td>{fmt(r.b)}</td></tr>)}
     </tbody></table></div>
@@ -116,7 +117,7 @@ export function Comparison(){
         <label>Hasta<select value={end} onChange={e=>setRange({...range,hasta:Number(e.target.value)})}>{months.filter(m=>m>=range.desde).map(m=><option key={m} value={m}>{MONTH_NAMES[m-1]}</option>)}</select></label>
         <button className="text-button reset-period" onClick={()=>setRange({desde:1,hasta:null})}>Restablecer período</button>
       </div>
-      <p className="muted period-explanation">Se excluye el mes de la última actualización ({date}). La cobertura puede ser parcial.</p>
+      <p className="muted period-explanation">Se excluye el mes de la última actualización de la fuente ({date}). La cobertura puede ser parcial.</p>
     </section>}
     {error&&<section className="panel compare-panel" role="alert">{error} <button onClick={()=>setRetry(r=>r+1)}>Reintentar</button></section>}
     {!error&&(!ready)&&<p role="status">Cargando comparación…</p>}
