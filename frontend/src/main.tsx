@@ -15,11 +15,6 @@ async function annual(year:Year):Promise<AnnualData>{
 }
 function Trend({rows,summary}:{rows:Row[],summary:Row}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{if(!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:45,right:20,top:20,bottom:55},xAxis:{type:'category',data:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic']},yAxis:{type:'value',minInterval:1},series:[{name:'Llamados',type:'bar',data:rows.map(r=>r.llamados),itemStyle:{color:'#4b91c1'}},{name:'Adjudicaciones activas',type:'line',data:rows.map(r=>r.adjudicaciones),itemStyle:{color:'#a07b36'}}]});const o=new ResizeObserver(()=>c.resize());o.observe(ref.current);return()=>{o.disconnect();c.dispose()}},[rows]);return <section className='panel'><h2>El ritmo de las compras públicas</h2><p className='muted'>Último llamado: {fmtDate(summary.ultimo_llamado)} · Última adjudicación activa: {fmtDate(summary.ultima_adjudicacion)}<br/>Eventos por mes de inicio o adjudicación. No representan una tasa de éxito.</p><div ref={ref} style={{height:280}}/></section>}
 function Ranking({rows,label,value,title,recordNote}:{rows:Row[],label:string,value:string,title:string,recordNote:string}){return <section className='panel'><h2>{title}</h2><p className='muted'>{recordNote}</p><table className='ranking'><thead><tr><th>Pos.</th><th>Nombre</th><th>Cantidad</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{i+1}</td><td>{r[label]}</td><td>{fmt(r[value])}</td></tr>)}</tbody></table></section>}
-function Chart({rows,label,value,title,recordNote}:{rows:Row[],label:string,value:string,title:string,recordNote:string}){
- const ref=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},grid:{left:12,right:25,top:15,bottom:15,containLabel:true},xAxis:{type:'value'},yAxis:{type:'category',inverse:true,data:rows.map(r=>String(r[label])),axisLabel:{width:180,overflow:'break'}},series:[{type:'bar',data:rows.map(r=>r[value]),itemStyle:{color:'#4b91c1',borderRadius:4}}]});const observer=new ResizeObserver(()=>c.resize());observer.observe(ref.current);return()=>{observer.disconnect();c.dispose()}},[rows,label,value]);
- return <section className="panel"><h2>{title}</h2><p className="muted">{recordNote}</p><div ref={ref} style={{height:Math.max(240,rows.length*48)}}/></section>
-}
 type MarketMode='adjudicados'|'llamados';
 function Market({year,data,mode,setMode}:{year:Year,data:AnnualData,mode:MarketMode,setMode:(mode:MarketMode)=>void}){
  return <div className="market">
@@ -31,7 +26,6 @@ function Market({year,data,mode,setMode}:{year:Year,data:AnnualData,mode:MarketM
   {mode==='adjudicados'?<AwardedProducts key={year} year={year}/>:<>
    <Trend rows={data.monthly} summary={data.summary}/>
    <CategoryModalities key={year} year={year}/>
-   <Chart rows={data.modalities} label="modalidad_detalle" value="llamados" title="Llamados por modalidad" recordNote={'Último llamado registrado: '+fmtDate(data.summary.ultimo_llamado)}/>
   </>}
  </div>
 }
