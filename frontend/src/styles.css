@@ -21,3 +21,32 @@ main .hero button.text-button,main .hero button.text-button:hover{background:tra
 
 /* Country badge */
 .brand{display:inline-flex;align-items:center;gap:10px}.brand span{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0;border:1px solid #65a9d7;border-radius:3px;background:#eaf3f9;color:#173b56;font-size:12px;font-weight:750;letter-spacing:.04em}
+
+
+/* Período único, compacto y consistente en todo el observatorio. */
+.period-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.period-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.period-label{font-size:13px;font-weight:700;color:var(--muted)}
+.segmented{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:7px;padding:3px;gap:3px;background:#fffdf8;max-width:100%}
+.segmented button{white-space:nowrap;background:transparent;color:var(--muted);font-size:13px;font-weight:650;border-radius:4px;padding:8px 13px}
+.segmented button[aria-pressed=true]{background:var(--ink);color:#fff}
+.segmented button[aria-pressed=false]:hover{background:#eaf3f9;color:var(--ink)}
+.period-source{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.comparison{display:grid;gap:18px}
+.compare-intro h1{font-size:clamp(32px,3.8vw,47px);margin:13px 0 6px}
+.compare-intro p{margin:0;color:var(--muted);line-height:1.55}
+.comparison .compare-panel{background:#fffdf8;border:1px solid var(--rule);border-radius:6px;padding:20px;min-width:0}
+.compare-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.compare-heading h2{margin:0}
+.compare-table{font-variant-numeric:tabular-nums;table-layout:auto}
+.compare-table th,.compare-table td{padding:11px 9px}
+.compare-table th:first-child{width:56%}
+.compare-table tr>:not(:first-child){text-align:right;white-space:nowrap}
+.compare-table thead th{font-weight:700;font-size:13px;color:var(--muted)}
+.summary-table tbody th{font-weight:550}
+.summary-table tbody td{font-family:Georgia,serif;font-size:clamp(19px,2.5vw,29px);color:var(--ink)}
+.year-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.year-2025{background:#8b9bac}.year-2026{background:#356b91}
+.compare-details{margin-top:14px;color:var(--muted);font-size:13px}
+.compare-details summary{cursor:pointer;color:#356b91}
+@media(max-width:760px){.period-bar{margin-bottom:10px;gap:8px}.period-control{gap:9px}.segmented button{font-size:12px;padding:8px 11px}.comparison{gap:12px}.comparison .compare-panel{padding:14px}.compare-table th,.compare-table td{padding:10px 5px;font-size:13px}.summary-table tbody th{font-size:12px}.summary-table tbody td{font-size:19px}.compare-heading{gap:10px}.compare-heading h2{font-size:23px}}

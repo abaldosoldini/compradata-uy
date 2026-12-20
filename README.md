@@ -1,10 +1,10 @@
-# CompraData UY
+# Compras Públicas UY
 
 **Inteligencia comercial de las contrataciones públicas de Uruguay.**
 
-CompraData UY es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Su primera versión se concentra en datos de **2026** y busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
+Compras Públicas UY (antes CompraData UY) es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Su versión actual explora datos de **2025 y 2026** y busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
 
-> **Estado:** investigación, adquisición y auditoría de fuentes. **Todavía no hay dashboard publicado ni indicadores finales validados.**
+> **Estado:** observatorio público en versión piloto. Consulta y comparación de 2025 y 2026 con cobertura parcial. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
 
 ## Propósito
 
@@ -42,6 +42,7 @@ La cobertura efectiva, periodicidad y condiciones de reutilización de cada desc
 - [Fuentes de información](docs/sources.md)
 - [Metodología](docs/methodology.md)
 - [Calidad de datos](docs/data_quality.md)
+- [Carga histórica de 2025 y metodología de comparación](docs/initial_load_2025.md)
 - [Decisiones](docs/decisions.md)
 - [Hoja de ruta](docs/roadmap.md)
 - [Obtención de datos](data/README.md)
@@ -57,3 +58,4 @@ Los archivos masivos originales **no se versionan** en Git. Consultá [data/READ
 ## Licencias y atribución
 
 El código del repositorio se distribuye conforme a [LICENSE](LICENSE). **Las fuentes de datos tienen sus propias condiciones de uso**, que se deben verificar y respetar; la licencia de este repositorio no sustituye las de ARCE u otros publicadores.
+
