@@ -548,3 +548,19 @@ main button:focus-visible,main a:focus-visible,.mobile-menu-button:focus-visible
 #root>main .year-explore .guide-card b {grid-column:2;grid-row:1 / 3;align-self:center;margin:0;padding:0;font-size:20px}
 details.supplier-method summary {min-height:44px}
 @media(max-width:600px){#root>main .year-explore .guide-card{padding:11px 12px;gap:3px 6px}}
+
+/* Compact, evidence-led presentation of the project's technical work. */
+.case-section .evidence-compact>div {
+ display:flex;flex-direction:column;align-items:flex-start;padding:18px;
+ transition:border-color .15s,background-color .15s;
+}
+.case-section .evidence-compact>div:hover,.case-section .evidence-compact>div:focus-within{border-color:var(--link);background:var(--wash,#eaf3f9)}
+.evidence-compact .evidence-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;background:var(--wash,#eaf3f9);color:var(--link);margin-bottom:13px}
+.evidence-compact .evidence-icon svg{width:23px;height:23px}
+.evidence-compact .evidence-discipline{font-size:12px;font-weight:650;color:var(--muted);line-height:1.35;margin-bottom:4px}
+.case-section .evidence-compact h4{font-size:18px;line-height:1.3;margin:0 0 7px;color:var(--ink)}
+.case-section .evidence-compact p{font-size:14px;line-height:1.5;margin:0 0 10px}
+.evidence-compact a{margin-top:auto;gap:6px;text-decoration:none}
+.evidence-compact a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.case-section .evidence-compact>div{padding:14px 16px}.evidence-compact .evidence-icon{width:36px;height:36px;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.evidence-compact>div{transition:none!important}}

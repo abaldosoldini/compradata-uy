@@ -16,10 +16,25 @@ export function About(){return <article className="about">
   <dl className="case-stats"><div><dt>Procedimientos reconciliados</dt><dd>161.054</dd></div><div><dt>Ítems de llamados y adjudicaciones</dt><dd>805.982</dd></div><div><dt>Archivos de origen</dt><dd>2025–2026</dd></div></dl>
   <p className="muted">Archivos oficiales 2025–2026, verificados al 20/12/2026. Son totales procesados, no indicadores anuales; la cobertura depende de la fuente.</p>
   <h3>Cómo está construido</h3><ol className="case-pipeline">{stages.map(([name,tech,desc])=><li key={name}><span className="stage-name">{name}</span><strong>{tech}</strong><p>{desc}</p></li>)}</ol>
-  <h3>Decisiones que respaldan el resultado</h3><div className="evidence-grid">
-   <div><h4>Ingeniería de datos</h4><p>Reconciliación por identificador entre origen y base; conservación de los valores faltantes en lugar de inventar categorías o fechas.</p><a href={repo+'/blob/main/docs/completitud_archivos.md'}>Ver auditoría de completitud →</a></div>
-   <div><h4>Estadística aplicada</h4><p>Separación de llamados y adjudicaciones; conteos por fecha del evento y por año.</p><a href={repo+'/blob/main/docs/methodology.md'}>Consultar metodología →</a></div>
-   <div><h4>Desarrollo e integración</h4><p>Consultas SQL, API de lectura y una interfaz pública sin registro. No depende de IA en producción: los indicadores se calculan de forma determinista.</p><a href={repo+'/tree/main/frontend'}>Ver implementación →</a></div>
+  <h3>Detrás de los datos</h3><div className="evidence-grid evidence-compact">
+   <div>
+    <span className="evidence-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></span>
+    <span className="evidence-discipline">Ingeniería de datos</span><h4>Datos confiables</h4>
+    <p>Datos reconciliados con su origen y valores faltantes preservados.</p>
+    <a href={repo+'/blob/main/docs/completitud_archivos.md'}>Ver auditoría <span aria-hidden="true">→</span></a>
+   </div>
+   <div>
+    <span className="evidence-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-8"/></svg></span>
+    <span className="evidence-discipline">Estadística aplicada</span><h4>Indicadores rigurosos</h4>
+    <p>Llamados y adjudicaciones diferenciados, con criterios de cálculo transparentes.</p>
+    <a href={repo+'/blob/main/docs/methodology.md'}>Ver metodología <span aria-hidden="true">→</span></a>
+   </div>
+   <div>
+    <span className="evidence-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-12 3-3 3 3 3m6-6 3 3-3 3"/></svg></span>
+    <span className="evidence-discipline">Desarrollo e integración</span><h4>Arquitectura tecnológica</h4>
+    <p>PostgreSQL, API de lectura e interfaz web interactiva sin registro.</p>
+    <a href={repo+'/tree/main/frontend'}>Ver implementación <span aria-hidden="true">→</span></a>
+   </div>
   </div>
  </section>
  <section className="case-section methodology" id="fuentes"><h2>Cobertura, metodología y fuentes</h2><p>Los datos proceden de ARCE, recopilados en formato OCDS por el <a href="https://data.open-contracting.org/es/publication/43">Registro de Datos de Open Contracting Partnership</a>. Licencia de Datos Abiertos – Uruguay.</p>
