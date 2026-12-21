@@ -248,3 +248,19 @@ main .overview-hero+.cards .muted{font-size:11.5px;line-height:1.45;margin:3px 0
 @media(min-width:1000px) and (max-width:1250px){#root>main .overview-hero+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.global-scope .period-control{width:auto}.global-scope .period-label{display:none}.global-scope .period-bar{gap:6px}.global-scope .segmented button{min-height:40px;padding:6px 9px}.scope-filter-toggle{min-height:44px}.scope-chips{display:none}.scope-filter-panel{width:100%;max-height:calc(100dvh - 85px)}main .scope-notice{align-items:flex-start;font-size:11px;gap:6px;flex-wrap:wrap}.scope-notice .period-source{min-height:28px}.scope-fields select{min-height:44px}main .overview-hero{padding:8px 0 3px;margin-bottom:10px}main .overview-hero h1{font-size:29px}main .overview-hero p{font-size:13px}main .overview-hero+.cards{gap:8px}main .overview-hero+.cards .panel{padding:11px}main .overview-hero+.cards .metric{font-size:30px}}
 @media(max-width:350px){.global-scope .segmented button{padding:6px}.scope-filter-toggle{padding:6px}.scope-filter-toggle svg{display:none}}
+
+/* Keep scope controls together, expanding in the toolbar rather than over charts. */
+.global-scope .period-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr);justify-content:start;column-gap:10px;row-gap:0}
+.scope-filter{display:contents}
+.scope-filter-toggle{justify-self:start;min-height:38px}
+.scope-chips{justify-content:flex-start;gap:6px}
+.scope-filter-panel{position:static;grid-column:1/-1;width:100%;max-height:none;overflow:visible;margin:10px 0 0;padding:10px 12px;background:#fffdf8;border:1px solid var(--rule);border-radius:6px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:7px 12px}
+.scope-fields{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:9px;min-width:0}
+.scope-fields label{gap:3px}
+.scope-fields select{min-height:36px;padding:5px 8px;font-size:13px}
+.scope-panel-actions{margin:0;padding:0;border:0;gap:10px;justify-content:flex-end}
+.scope-panel-actions .text-button{font-size:12px}
+.scope-panel-actions .scope-done{min-height:36px;padding:5px 12px;font-size:12px}
+.scope-filter-panel .scope-feedback{grid-column:1/-1;font-size:11px;line-height:1.4;margin:0;color:var(--muted)}
+.scope-feedback .text-button{min-height:26px;font-size:12px}
+@media(max-width:760px){.global-scope .period-bar{grid-template-columns:auto auto minmax(0,1fr);gap:6px}.scope-filter-toggle{min-height:44px}.scope-filter-panel{padding:9px;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:4px}.scope-fields{grid-template-columns:1fr 1fr;gap:6px}.scope-fields label:nth-child(2){grid-column:1/-1;grid-row:2}.scope-fields select{min-height:44px}.scope-panel-actions{justify-content:space-between}.scope-panel-actions .scope-done{min-height:40px}.scope-feedback{font-size:11px}}

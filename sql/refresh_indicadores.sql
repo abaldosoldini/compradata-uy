@@ -19,5 +19,6 @@ REFRESH MATERIALIZED VIEW indicadores.cache_filtro_adjudicaciones;
 REFRESH MATERIALIZED VIEW indicadores.cache_filtro_articulos;
 REFRESH MATERIALIZED VIEW indicadores.cache_filtro_proveedores;
 REFRESH MATERIALIZED VIEW indicadores.cache_filtro_categorias;
+REFRESH MATERIALIZED VIEW indicadores.cache_opciones_globales;
 COMMIT;
 

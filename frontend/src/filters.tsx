@@ -21,16 +21,15 @@ export function FilterBar({value,onChange}:{value:Filters,onChange:(f:Filters)=>
  const select=(field:typeof fields[number])=>{const {key,label,items}=field;const unique=[...new Map(items.map(i=>[i.value,i])).values()];return <label key={key}>{label}<select value={value[key]} disabled={!options} onChange={e=>onChange({...value,[key]:e.target.value})}><option value="">Todos</option>{value[key]&&!unique.some(i=>i.value===value[key])&&<option value={value[key]}>{value[key]}</option>}{unique.map(i=><option key={i.value} value={i.value}>{i.label}</option>)}</select></label>};
  const close=()=>{setOpen(false);trigger.current?.focus()};
  return <section className="scope-filter" aria-label="Filtros globales" ref={root}>
-  <div className="scope-chips" aria-label="Filtros activos">{selected.map(f=><span className="scope-chip" key={f.key} title={f.label+': '+f.name}><span>{f.name}</span><button type="button" aria-label={'Quitar filtro '+f.label} onClick={()=>onChange({...value,[f.key]:''})}>×</button></span>)}</div>
   <button ref={trigger} type="button" className={'scope-filter-toggle'+(active(value)?' has-filters':'')} aria-expanded={open} aria-controls="scope-filter-panel" onClick={()=>setOpen(v=>!v)}>
    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--paper)"/><circle cx="15" cy="17" r="2.5" fill="var(--paper)"/></svg>
    <span>Filtros</span>{selected.length>0&&<span className="scope-count">{selected.length}</span>}
   </button>
+  <div className="scope-chips" aria-label="Filtros activos">{selected.map(f=><span className="scope-chip" key={f.key} title={f.label+': '+f.name}><span>{f.name}</span><button type="button" aria-label={'Quitar filtro '+f.label} onClick={()=>onChange({...value,[f.key]:''})}>×</button></span>)}</div>
   {open&&<div id="scope-filter-panel" className="scope-filter-panel" role="region" aria-label="Configurar filtros">
-   <div className="scope-panel-head"><h2>Personalizá los datos</h2><button type="button" className="scope-close" aria-label="Cerrar filtros" onClick={close}>×</button></div>
    <div className="scope-fields">{fields.map(select)}</div>
-   {error?<p role="alert">No se pudieron cargar los filtros. <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!options?<p role="status">Cargando filtros…</p>:<p className="muted">El rubro se determina por los artículos solicitados o adjudicados, según el indicador.</p>}
    <div className="scope-panel-actions"><button type="button" className="text-button" disabled={!active(value)} onClick={()=>onChange(EMPTY_FILTERS)}>Restablecer</button><button type="button" className="scope-done" onClick={close}>Listo</button></div>
+   {error?<p className="scope-feedback" role="alert">No se pudieron cargar los filtros. <button type="button" className="text-button" onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!options?<p className="scope-feedback" role="status">Cargando filtros…</p>:<p className="scope-feedback muted">Rubro según artículos solicitados o adjudicados, según el indicador.</p>}
   </div>}
  </section>
 }
