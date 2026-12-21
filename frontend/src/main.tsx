@@ -4,7 +4,7 @@ import {About} from './about';
 import {rpc} from './services/api';
 import './styles.css';
 import {AwardedProducts} from './awarded-products';
-import {CategoryModalities} from './category-modalities';
+import {Modalities} from './category-modalities';
 import {fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
 import {FilterBar,readFilters,active,args,type Filters} from './filters';
 import {Providers} from './providers';
@@ -20,24 +20,16 @@ async function annual(year:Year,filters:Filters):Promise<AnnualData>{
 }
 function Trend({rows,summary}:{rows:Row[],summary:Row}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{let cleanup=()=>{};let disposed=false;void import('./charts').then(echarts=>{if(disposed||!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:45,right:20,top:20,bottom:55},xAxis:{type:'category',axisLabel:{color:'#61717D',hideOverlap:true},data:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic']},yAxis:{type:'value',minInterval:1,axisLabel:{color:'#61717D'},splitLine:{lineStyle:{color:'#E3E8EA'}}},series:[{name:'Llamados',type:'bar',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.llamados??null),itemStyle:{color:'#39789C'}},{name:'Adjudicaciones activas',type:'line',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.adjudicaciones??null),itemStyle:{color:'#B2985C'}}]});const o=new ResizeObserver(()=>c.resize());o.observe(ref.current);cleanup=()=>{o.disconnect();c.dispose()}});return()=>{disposed=true;cleanup()}},[rows]);return <section className='panel'><h2>El ritmo de las compras públicas</h2><p className='muted'>Último llamado: {fmtDate(summary.ultimo_llamado)} · Última adjudicación activa: {fmtDate(summary.ultima_adjudicacion)}<br/>Eventos por mes de inicio o adjudicación. No representan una tasa de éxito.</p><div ref={ref} role="img" aria-label="Evolución mensual de llamados y adjudicaciones activas" style={{height:280}}/><details className="compare-details"><summary>Ver cifras mensuales</summary><table className="compare-table"><thead><tr><th>Mes</th><th>Llamados</th><th>Adjudicaciones</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{String(r.mes).slice(0,7)}</td><td>{fmt(r.llamados)}</td><td>{fmt(r.adjudicaciones)}</td></tr>)}</tbody></table></details></section>}
 function SectionIntro({title,year,description,filters}:{title:string,year:Year,description:string,filters:Filters}){return <div className="hero overview-hero analytical-hero"><h1>{title} en {year}</h1><p>{description}{active(filters)?' Datos de la selección activa.':''}</p></div>}
-type MarketMode='adjudicados'|'llamados';
-function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode:MarketMode,setMode:(mode:MarketMode)=>void,filters:Filters}){
- return <div className="market">
-  <SectionIntro title="Artículos y rubros" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>
-  <div className="segmented market-switch" role="group" aria-label="Análisis de artículos y rubros">
-   <button aria-pressed={mode==='adjudicados'} onClick={()=>setMode('adjudicados')}>Artículos adjudicados</button>
-   <button aria-pressed={mode==='llamados'} onClick={()=>setMode('llamados')}>Rubros y modalidades</button>
-  </div>
-  {mode==='adjudicados'?<AwardedProducts key={year} year={year} filters={filters}/>:<>
-   <Trend rows={data.monthly} summary={data.summary}/>
-   <CategoryModalities key={year} year={year} filters={filters} preloaded={data.categoryModalities}/>
-  </>}
+function Market({year,filters}:{year:Year,filters:Filters}){
+ return <div className="market product-market">
+  <SectionIntro title="Productos y servicios" year={year} filters={filters} description="Identificá los bienes y servicios con más adjudicaciones registradas en el catálogo de ARCE."/>
+  <AwardedProducts key={year} year={year} filters={filters}/>
  </div>
 }
 function App(){
- const validTabs=['inicio','mercado','organismos','proveedores','explorador','metodologia'];
- const pathFor=(t:string)=>t==='mercado'?'articulos':t;
- const readTab=()=>{const hash=window.location.hash.slice(1);const id=hash==='articulos'?'mercado':hash==='contrataciones'?'explorador':hash;return (id==='fuentes'||id==='contacto')?'metodologia':validTabs.includes(id)?id:'inicio'};
+ const validTabs=['inicio','mercado','modalidades','organismos','proveedores','explorador','metodologia'];
+ const pathFor=(t:string)=>t==='mercado'?'productos-servicios':t;
+ const readTab=()=>{const hash=window.location.hash.slice(1);const id=['articulos','productos-servicios'].includes(hash)?'mercado':hash==='contrataciones'?'explorador':hash;return (id==='fuentes'||id==='contacto')?'metodologia':validTabs.includes(id)?id:'inicio'};
  const [tab,setTab]=useState(readTab);
  const [menuOpen,setMenuOpen]=useState(false);
  const menuButton=useRef<HTMLButtonElement>(null);
@@ -47,7 +39,6 @@ function App(){
  useEffect(()=>{if(tab==='explorador')setExplorerVisited(true);setTarget(t=>t&&t.kind!==tab?null:t)},[tab]);
  useEffect(()=>{if(['#fuentes','#contacto'].includes(window.location.hash))requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'}));},[tab]);
  useEffect(()=>{const sync=()=>{setTab(readTab());if(['#fuentes','#contacto'].includes(window.location.hash)){requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'}));}else window.scrollTo({top:0,behavior:'instant'});};window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
- const [marketMode,setMarketMode]=useState<MarketMode>('adjudicados');
  const [year,setYear]=useState<Year>(()=>{try{return localStorage.getItem('compradata-year')==='2025'?2025:2026}catch{return 2026}});
  const [filters,setFilters]=useState<Filters>(readFilters);
  useEffect(()=>{try{localStorage.setItem('compradata-filters',JSON.stringify(filters));localStorage.setItem('compradata-year',String(year))}catch{}},[filters,year]);
@@ -68,7 +59,7 @@ function App(){
    }).catch(e=>{if(!ignore)setError(e instanceof Error?e.message:String(e))});
    return()=>{ignore=true};
  },[year,tab,retry,cache,scope]);
- const tabs=[['inicio','General'],['mercado','Artículos'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
+ const tabs=[['inicio','General'],['mercado','Productos y servicios'],['modalidades','Modalidades'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){const path=pathFor(t);if(window.location.hash!==('#'+path))window.location.hash=path;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
  const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:Year){setYear(y)}
@@ -79,19 +70,21 @@ function App(){
  <section className="year-explore" aria-label={'Explorar compras de '+year}>
  <h2>Explorá las compras públicas de {year}</h2>
  <div className="guide year-guide">{[
- ['mercado','Artículos y rubros','Artículos adjudicados, rubros solicitados y modalidades de contratación.','Ver artículos'],
+ ['mercado','Productos y servicios','Ranking de bienes y servicios adjudicados según el catálogo de ARCE.','Ver productos y servicios'],
+ ['modalidades','Modalidades de contratación','Distribución de llamados por procedimiento y rubro.','Ver modalidades'],
  ['organismos','Organismos compradores','Ranking y perfiles de organismos compradores.','Ver organismos'],
  ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores'],
- ['explorador','Explorador de contrataciones','Consultá llamados registrados, sus artículos y proveedores y la fuente oficial.','Explorar llamados']
+ ['explorador','Explorador de contrataciones','Consultá llamados registrados, sus productos, proveedores y la fuente oficial.','Explorar llamados']
  ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
  <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong><small>Conocé los criterios y el origen de los datos.</small></span><span aria-hidden="true">→</span></button>
  </div>
  </section></>}
- {error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
- {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
- {tab==='mercado'&&!data&&<SectionIntro title="Artículos y rubros" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>}
- {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
+ {error&&tab!=='explorador'&&tab!=='metodologia'&&tab!=='mercado'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
+ {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&tab!=='mercado'&&<p role="status">Cargando indicadores…</p>}
+ {tab==='mercado'&&<Market key={cacheKey} year={year} filters={filters}/>}
+ {tab==='modalidades'&&<><SectionIntro title="Modalidades de contratación" year={year} filters={filters} description="Conocé cómo se distribuyen los llamados por procedimiento de contratación y rubro."/>
+ {data&&<Modalities key={cacheKey} year={year} filters={filters} data={data}/>}</>}
  {tab==='organismos'&&<Organizations key={target?.kind==='organismos'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='organismos'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {tab==='proveedores'&&<Providers key={target?.kind==='proveedores'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='proveedores'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {(tab==='explorador'||explorerVisited)&&<div className="explorer-root" hidden={tab!=='explorador'}><Explorer key={cacheKey} year={year} filters={filters} onEntity={openEntity}/></div>}

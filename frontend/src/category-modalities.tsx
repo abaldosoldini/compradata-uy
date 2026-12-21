@@ -68,3 +68,44 @@ export function CategoryModalities({year,filters,preloaded}:{year:number,filters
   </>}
  </section>
 }
+
+export function Modalities({year,filters,data}:{year:number,filters:Filters,data:import('./comparison').AnnualData}){
+ const [rows,setRows]=useState<import('./comparison').Row[]|null>(active(filters)?data.modalities:null);
+ const [error,setError]=useState(false),[retry,setRetry]=useState(0),[showAll,setShowAll]=useState(false);
+ useEffect(()=>{
+  let ignore=false;setError(false);
+  if(active(filters)){setRows(data.modalities);return;}
+  setRows(null);
+  rpc<import('./comparison').Row[]>('obtener_modalidades',{p_anio:year}).then(r=>{if(!ignore)setRows(r)}).catch(()=>{if(!ignore)setError(true)});
+  return()=>{ignore=true};
+ },[year,filters,data,retry]);
+ const groups=new Map<string,number>();
+ for(const r of rows??[]){
+  const name=String(r.modalidad_detalle??'').trim()||MISSING;
+  groups.set(name,(groups.get(name)??0)+Number(r.llamados));
+ }
+ const distribution=[...groups].sort((a,b)=>b[1]-a[1]);
+ const total=distribution.reduce((n,[,v])=>n+v,0);
+ const visible=showAll?distribution:distribution.slice(0,6);
+ return <div className="modality-dashboard">
+  <section className="panel modality-summary">
+   <div className="ranking-heading"><h2>Distribución de llamados por modalidad</h2><span className="muted">Último llamado: {fmtDate(data.summary.ultimo_llamado)}</span></div>
+   {error?<p role="alert">No se pudo cargar la distribución. <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!rows?<p role="status">Cargando modalidades…</p>:!total?<p>No hay llamados en esta selección.</p>:<>
+    <div className="modality-kpis">
+     <div><small>Llamados en la distribución</small><strong>{fmt(total)}</strong></div>
+     <div><small>Modalidades registradas</small><strong>{fmt(distribution.filter(([name])=>name!==MISSING).length)}</strong></div>
+     <div><small>Modalidad más frecuente</small><strong className="modality-leader">{distribution[0][0]}</strong><span>{fmtPercent(percentage(distribution[0][1],total))} de los llamados de la distribución</span></div>
+    </div>
+    <div className="modality-ranking" aria-label="Llamados y participación por modalidad">
+     {visible.map(([name,count])=><div className="modality-line" key={name}>
+      <span className="modality-name">{name}</span><span className="modality-track" aria-hidden="true"><i style={{width:percentage(count,total)+'%',background:COLORS.find(c=>c.name===groupMode(name))?.color}}/></span>
+      <strong>{fmt(count)}</strong><span className="modality-pct">{fmtPercent(percentage(count,total))}</span>
+     </div>)}
+    </div>
+    {distribution.length>6&&<button className="text-button modality-more" onClick={()=>setShowAll(v=>!v)} aria-expanded={showAll}>{showAll?'Ver principales modalidades':'Ver las '+distribution.length+' modalidades'} {showAll?'⌃':'⌄'}</button>}
+    <p className="muted">Participación sobre los {fmt(total)} llamados de la distribución. No representa montos adjudicados.{total!==Number(data.summary.llamados)?' Total de llamados según el resumen: '+fmt(data.summary.llamados)+'.':''}</p>
+   </>}
+  </section>
+  <CategoryModalities year={year} filters={filters} preloaded={data.categoryModalities}/>
+ </div>
+}

@@ -466,3 +466,64 @@ main button:focus-visible,main a:focus-visible,.mobile-menu-button:focus-visible
 }
 @media(max-width:350px){#root>header{padding:9px 12px;gap:0 7px}#root>header .brand{font-size:19px}main .global-scope .period-label{display:none}main .scope-chip{max-width:180px}main .tender-table tbody td:nth-child(3){gap:7px}main .tender-table tbody tr{padding:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Productos y servicios: indicadores de cobertura y ranking visual. */
+.product-market{display:grid;gap:16px}
+.product-market .analytical-hero{margin-bottom:0}
+.product-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product-kpis>.panel{margin:0;padding:17px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.product-kpis small,.modality-kpis small{font-size:13px;font-weight:650;line-height:1.35;color:var(--muted)}
+.product-kpis strong,.modality-kpis strong{font-size:clamp(25px,3vw,38px);line-height:1.1;font-weight:730;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.product-kpis .panel>span,.modality-kpis span{font-size:12px;line-height:1.4;color:var(--muted)}
+.product-coverage-track,.product-volume-track,.modality-track{height:8px;background:#E7EDF0;border-radius:4px;overflow:hidden;display:block}
+.product-coverage-track i,.product-volume-track i,.modality-track i{height:100%;display:block;background:var(--accent);border-radius:4px}
+.product-coverage-track{height:5px;margin:2px 0}
+.product-market .article-heading p{max-width:750px}
+.product-market .article-search{max-width:760px}
+.product-market .article-name{font-weight:600;line-height:1.35}
+.product-market .article-name small{font-weight:400}
+.product-market .article-rank{font-variant-numeric:tabular-nums}
+.product-volume{display:grid;justify-items:end;gap:6px;max-width:180px;margin-left:auto}
+.product-volume strong{font-size:16px}
+.product-volume-track{width:100%;height:6px}
+.product-bar-note{font-size:11px;margin-top:7px}
+.modality-dashboard{display:grid;gap:16px}
+.modality-kpis{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:16px;padding:10px 0 18px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.modality-kpis>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.modality-kpis strong.modality-leader{font-size:clamp(18px,2.3vw,25px);letter-spacing:-.015em;overflow-wrap:anywhere}
+.modality-ranking{display:grid;gap:0}
+.modality-line{display:grid;grid-template-columns:minmax(140px,30%) minmax(0,1fr) 76px 73px;align-items:center;gap:14px;padding:11px 4px;border-bottom:1px solid var(--rule);font-size:14px}
+.modality-line strong,.modality-pct{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.modality-name{font-weight:600;overflow-wrap:anywhere}
+.modality-pct{font-size:13px;color:var(--muted)}
+.modality-track{height:11px}
+.modality-more{margin:10px 0 0;padding:8px 0;font-weight:650;font-size:13px;min-height:44px;text-align:left}
+#root>main .year-explore .year-guide{grid-template-columns:repeat(3,minmax(0,1fr))}
+#root>main .year-explore .year-guide .guide-card:last-child{grid-column:span 2}
+@media(max-width:999px){
+ #root>header nav a{overflow-wrap:normal}
+ #root>main .year-explore .year-guide{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .product-market,.modality-dashboard{gap:12px}
+ .product-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .product-kpis>.panel:first-child{grid-column:1/-1}
+ .product-kpis>.panel{padding:12px}
+ .product-kpis small,.modality-kpis small{font-size:12px}
+ .product-kpis strong,.modality-kpis strong{font-size:29px}
+ .product-kpis .panel>span,.modality-kpis span{font-size:11px}
+ .product-market .article-name{font-size:13px}
+ .product-market .article-table th:last-child,.product-market .article-table td:last-child{width:31%}
+ .product-volume strong{font-size:14px}
+ .product-volume-track{height:5px}
+ .modality-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .modality-kpis>div:last-child{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px}
+ .modality-line{grid-template-columns:minmax(0,1fr) auto auto;gap:5px 10px;font-size:13px;padding:10px 0}
+ .modality-line .modality-track{grid-column:1/-1;grid-row:2;height:7px}
+ .modality-pct{font-size:12px}
+ .product-market .article-results-head{gap:4px}
+}
+@media(max-width:350px){#root>main .year-explore .year-guide{grid-template-columns:1fr}#root>main .year-explore .year-guide .guide-card:last-child{grid-column:auto}}
+.product-bar-note{margin:0 0 8px}
+#root>main .product-kpis .panel{background:#fff;border:1px solid var(--rule);border-radius:7px}
+@media(max-width:760px){#root>main .product-kpis .panel{padding:12px}}
