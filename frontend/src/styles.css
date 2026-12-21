@@ -527,3 +527,16 @@ main button:focus-visible,main a:focus-visible,.mobile-menu-button:focus-visible
 .product-bar-note{margin:0 0 8px}
 #root>main .product-kpis .panel{background:#fff;border:1px solid var(--rule);border-radius:7px}
 @media(max-width:760px){#root>main .product-kpis .panel{padding:12px}}
+
+/* Un resultado vacío no es una falla de consulta. */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 18px;color:var(--ink);min-width:0}
+.empty-state svg{color:var(--accent)}
+.empty-state h3{font-size:19px;margin:0;font-weight:650}
+.empty-state p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:450px}
+.empty-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:5px}
+.empty-actions button{min-height:44px;border:1px solid var(--rule);background:#fff;color:var(--link);font-size:13px;font-weight:650}
+.empty-actions button:hover{background:var(--wash);border-color:var(--accent)}
+.query-failure{margin:10px 0 15px;padding:17px;border-left:3px solid var(--gold)}
+.query-failure p{color:var(--muted);margin:7px 0 13px}
+.query-failure button{margin-right:12px;min-height:44px}
+@media(max-width:760px){.empty-state{padding:25px 8px}.empty-state p{font-size:13px}}

@@ -6,6 +6,7 @@ Los llamados se filtran por artículos solicitados y fecha de inicio; adjudicaci
 
 Aplicar sql/filter_global.sql antes de desplegar el frontend. Refrescar los cuatro caches nuevos después de cada importación (sql/refresh_indicadores.sql). No se modifica la información de origen ni se otorgan permisos sobre tablas fuente.
 
-## Rendimiento de consultas públicas
-
-Aplicar, después de filter_global.sql y cache_opciones_globales.sql, las migraciones optimizar_indicadores_filtrados.sql, cache_indicadores_anuales_amplios.sql y optimizar_articulos_filtrados.sql, en ese orden. La consulta anual sin organismo específico usa agregados por año, rubro y modalidad; el cálculo directo se conserva para organismos y otros intervalos. Las tablas fuente permanecen protegidas. Las consultas mantienen el límite de visitante de tres segundos; los caches se actualizan en refresh_indicadores.sql.
+## Selecciones vacías y errores de consulta
+Una combinación sin coincidencias devuelve recuentos cero y listas vacías (no constituye un error HTTP). La interfaz distingue el estado de carga, datos confirmados sin resultados y errores reales. Los criterios dependen de la sección: llamados para Modalidades/Explorador, adjudicaciones y catálogo para Productos y servicios, y entidad identificada para los rankings. Restablecer filtros conserva el año. Las búsquedas locales se pueden limpiar independientemente.
+Las consultas de indicadores y productos esperan brevemente antes de salir y cancelan la solicitud anterior ante un cambio de selección. Se reintenta una sola vez ante tiempos de espera de PostgreSQL (57014) o fallos transitorios HTTP 502/503/504; nunca se transforman errores en ceros.
+Caso de prueba (2026): familia 10, organismo 2-1, modalidad Arrendamiento de Obra. Como rol anon, indicadores = cero llamados, cero adjudicaciones, listas vacías; productos y explorador = listas vacías. Sin cambios a los datos ni a la base de datos.
