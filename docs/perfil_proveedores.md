@@ -1,0 +1,12 @@
+# Perfil comercial de proveedores
+
+El ranking y el buscador (mínimo dos caracteres, hasta 25 coincidencias por nombre o identificador) abren una ficha por identificador de proveedor. La ficha conserva el período y los filtros globales de rubro, organismo y modalidad, y se recalcula al modificarlos.
+
+La migración `sql/perfil_comercial_proveedores.sql` añade dos RPC de solo lectura y un índice por proveedor y fecha sobre la vista materializada existente. No requiere una nueva fuente ni modificar el ETL; la actualización de `cache_filtro_proveedores_dim` alimenta las dos consultas.
+
+- Unidad: vínculo único entre decisión activa y proveedor. Una decisión compartida puede aparecer para varios proveedores.
+- Organismos: identificadores distintos no nulos; principales diez ordenados por recuento.
+- Modalidades: una por decisión, incluyendo las no registradas.
+- Rubros: familias identificadas en los artículos adjudicados de la decisión; no se atribuyen artículos a proveedores particulares. Una decisión puede estar en varias familias. Con filtro de rubro, se muestra la familia seleccionada.
+- Evolución: recuento por mes de fecha de adjudicación en el año seleccionado.
+- No equivale a facturación, contratos en ejecución, ni participación monetaria de mercado.

@@ -7,6 +7,7 @@ import {AwardedProducts} from './awarded-products';
 import {CategoryModalities} from './category-modalities';
 import {fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
 import {FilterBar,readFilters,active,args,type Filters} from './filters';
+import {Providers} from './providers';
 type Year=2025|2026;
 async function annual(year:Year,filters:Filters):Promise<AnnualData>{
  if(active(filters))return rpc<AnnualData>('obtener_indicadores_filtrados',{p_anio:year,...args(filters)});
@@ -84,7 +85,7 @@ function App(){
  <div className="guide year-guide">{[
  ['mercado','Productos y servicios','Artículos adjudicados, rubros y modalidades de contratación.','Ver mercado'],
  ['organismos','Organismos compradores','Ranking por cantidad de llamados iniciados.','Ver organismos'],
- ['proveedores','Proveedores adjudicatarios','Ranking por cantidad de adjudicaciones activas.','Ver proveedores'],
+ ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores'],
  ['explorador','Explorador de llamados','Encontrá contrataciones por producto, servicio o título.','Buscar llamados']
  ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
  <div className="overview-resources" aria-label="Metodología">
@@ -97,8 +98,7 @@ function App(){
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
  {tab==='organismos'&&<SectionIntro title="Organismos compradores" year={year} filters={filters} description="Actividad por cantidad de llamados iniciados, no por gasto."/>}
  {tab==='organismos'&&data&&<Ranking rows={data.buyers} label="organismo" value="llamados" title={filters.buyer?'Organismo seleccionado':'Organismos por cantidad de llamados'} recordNote={'Último llamado: '+fmtDate(data.summary.ultimo_llamado)} entityLabel="Organismos con llamados" eventLabel="Llamados" entityCount={data.summary.organismos} eventCount={data.summary.llamados} showRank={!filters.buyer} filtered={active(filters)}/>} 
- {tab==='proveedores'&&<SectionIntro title="Proveedores adjudicatarios" year={year} filters={filters} description="Decisiones activas por proveedor, no facturación. Una decisión puede contar para más de un proveedor."/>}
- {tab==='proveedores'&&data&&<Ranking rows={data.suppliers} label="proveedor" value="adjudicaciones" title="Proveedores por adjudicaciones activas" recordNote={'Última adjudicación con proveedor: '+fmtDate(data.summary.ultima_adjudicacion_proveedor)} entityLabel="Proveedores distintos" eventLabel="Adjudicaciones activas" entityCount={data.summary.proveedores} eventCount={data.summary.adjudicaciones} filtered={active(filters)}/>} 
+ {tab==='proveedores'&&<Providers year={year} filters={filters} data={data}/>}
  {tab==='explorador'&&<Explorer key={cacheKey} year={year} filters={filters}/>}
  {tab==='metodologia'&&<About/>}
  <footer><div><p>Compras Públicas · Iniciativa independiente · Datos abiertos ARCE / OCDS</p><p className="footer-credit">Desarrollado por <button className="text-button" onClick={()=>{window.location.hash='contacto'}}>Alessandro Baldo</button></p></div><button className="text-button" onClick={()=>go('metodologia')}>Metodología y fuentes →</button></footer></main></>
