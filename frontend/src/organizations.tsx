@@ -2,16 +2,17 @@ import {useEffect,useRef,useState} from 'react';
 import {rpc} from './services/api';
 import {active,args,type Filters} from './filters';
 import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
+import type {EntityNavigation} from './explorer';
 
 type Scope={year:2025|2026,filters:Filters};
 type Organization={id:string,name:string};
 type ProfileData={llamados:number,adjudicaciones:number,proveedores:number,ultimo_llamado:string|null,ultima_adjudicacion:string|null,proveedores_top:{nombre:string,proveedor_id:string,adjudicaciones:number}[],categorias:{nombre:string,familia_codigo:number|null,llamados:number}[],modalidades:{nombre:string,llamados:number}[],mensual:{mes:number,llamados:number,adjudicaciones:number}[]};
 const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
 const readable=(s:string)=>s===s.toLocaleUpperCase('es-UY')?s.charAt(0)+s.slice(1).toLocaleLowerCase('es-UY'):s;
-function Breakdown({title,rows,total,note}:{title:string,rows:{id:string,nombre:string,value:number}[],total:number,note?:string}){
- return <section className="panel supplier-breakdown"><h2>{title}</h2><ul>{rows.map(r=><li key={r.id}><div className="supplier-bar-label"><span>{r.nombre}</span><strong>{fmt(r.value)}</strong></div><div className="supplier-bar-track" aria-hidden="true"><span style={{width:Math.min(100,100*r.value/Math.max(1,total))+'%'}}/></div></li>)}</ul>{!rows.length&&<p className="muted">Sin registros identificados.</p>}{note&&<p className="muted supplier-note">{note}</p>}</section>
+function Breakdown({title,rows,total,note,onClick}:{title:string,rows:{id:string,nombre:string,value:number}[],total:number,note?:string,onClick?:(r:{id:string,nombre:string,value:number})=>void}){
+ return <section className="panel supplier-breakdown"><h2>{title}</h2><ul>{rows.map(r=><li key={r.id}><div className="supplier-bar-label">{onClick?<button className="entity-inline" onClick={()=>onClick(r)}>{r.nombre} ↗</button>:<span>{r.nombre}</span>}<strong>{fmt(r.value)}</strong></div><div className="supplier-bar-track" aria-hidden="true"><span style={{width:Math.min(100,100*r.value/Math.max(1,total))+'%'}}/></div></li>)}</ul>{!rows.length&&<p className="muted">Sin registros identificados.</p>}{note&&<p className="muted supplier-note">{note}</p>}</section>
 }
-function OrganizationProfile({organization,year,filters,onBack}:Scope&{organization:Organization,onBack:()=>void}){
+function OrganizationProfile({organization,year,filters,onBack,onEntity,onReturn}:Scope&{organization:Organization,onBack:()=>void,onEntity:EntityNavigation,onReturn?:()=>void}){
  const key=year+JSON.stringify(filters)+organization.id;
  const [result,setResult]=useState<{key:string,data:ProfileData}|null>(null);
  const [error,setError]=useState('');
@@ -23,7 +24,7 @@ function OrganizationProfile({organization,year,filters,onBack}:Scope&{organizat
  useEffect(()=>{let ignore=false;setError('');if(!conflict)rpc<ProfileData>('obtener_perfil_organismo',{p_anio:year,p_perfil:organization.id,...args(filters)}).then(d=>{if(!ignore)setResult({key,data:d})}).catch(()=>{if(!ignore)setError('No se pudo cargar el perfil del organismo.')});return()=>{ignore=true}},[key,retry,conflict]);
  const max=Math.max(1,...(data?.mensual.flatMap(m=>[m.llamados,m.adjudicaciones])??[]));
  return <div className="supplier-profile organization-profile">
-  <button className="text-button supplier-back" onClick={onBack}>← Volver a organismos</button>
+  <button className="text-button supplier-back" onClick={onBack}>← Volver a organismos</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver al explorador</button>}
   <div className="hero overview-hero analytical-hero"><h1 ref={title} tabIndex={-1}>{organization.name}</h1><p>Perfil de compras · {year}{active(filters)?' · Según los filtros activos':''}</p></div>
   {conflict?<section className="panel"><p>El organismo del perfil no coincide con el filtro global de organismo. Quitá ese filtro o volvé al ranking para consultar el organismo seleccionado.</p></section>:error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!data?<p role="status">Cargando perfil del organismo…</p>:<>
    <div className="cards supplier-kpis">{[['Llamados iniciados',data.llamados],['Adjudicaciones activas',data.adjudicaciones],['Proveedores adjudicatarios',data.proveedores]].map(([label,value])=><section className="panel" key={label}><small>{label}</small><strong className="metric">{fmt(value)}</strong></section>)}</div>
@@ -33,7 +34,7 @@ function OrganizationProfile({organization,year,filters,onBack}:Scope&{organizat
      <div className="supplier-months org-months" role="list" aria-label="Llamados y adjudicaciones activas por mes">{data.mensual.map(m=><div className="supplier-month" role="listitem" key={m.mes}><div className="org-month-numbers"><strong aria-label={'Llamados: '+fmt(m.llamados)}>{fmt(m.llamados)}</strong><strong aria-label={'Adjudicaciones activas: '+fmt(m.adjudicaciones)}>{fmt(m.adjudicaciones)}</strong></div><div className="supplier-month-track org-month-track" aria-hidden="true"><span style={{height:100*m.llamados/max+'%'}}/><span style={{height:100*m.adjudicaciones/max+'%'}}/></div><small>{months[m.mes-1]}</small></div>)}</div>
     </section>
     <div className="supplier-detail-grid">
-     <Breakdown title="Principales proveedores adjudicatarios" rows={data.proveedores_top.map(r=>({id:r.proveedor_id,nombre:r.nombre,value:r.adjudicaciones}))} total={data.adjudicaciones} note={data.proveedores>10?'10 proveedores con más adjudicaciones activas, de '+fmt(data.proveedores)+' identificados.':'Recuento de adjudicaciones activas por proveedor.'}/>
+     <Breakdown title="Principales proveedores adjudicatarios" rows={data.proveedores_top.map(r=>({id:r.proveedor_id,nombre:r.nombre,value:r.adjudicaciones}))} total={data.adjudicaciones} onClick={r=>onEntity('proveedores',{id:r.id,name:r.nombre})} note={data.proveedores>10?'10 proveedores con más adjudicaciones activas, de '+fmt(data.proveedores)+' identificados.':'Recuento de adjudicaciones activas por proveedor.'}/>
      <div className="supplier-detail-side"><Breakdown title="Rubros de los llamados" rows={data.categorias.map(r=>({id:String(r.familia_codigo),nombre:readable(r.nombre),value:r.llamados}))} total={data.llamados} note="Un llamado puede incluir varios rubros; los recuentos no se suman."/><Breakdown title="Modalidades de los llamados" rows={data.modalidades.map(r=>({id:r.nombre,nombre:r.nombre,value:r.llamados}))} total={data.llamados}/></div>
     </div>
    </>}
@@ -59,10 +60,10 @@ function OrganizationResults({year,filters,data,onSelect}:Scope&{data:AnnualData
   </tbody></table></div>
  </section>
 }
-export function Organizations({year,filters,data}:Scope&{data:AnnualData|undefined}){
- const [organization,setOrganization]=useState<Organization|null>(null);
+export function Organizations({year,filters,data,initial,onEntity,onReturn}:Scope&{data:AnnualData|undefined,initial?:Organization,onEntity:EntityNavigation,onReturn?:()=>void}){
+ const [organization,setOrganization]=useState<Organization|null>(initial??null);
  const heading=useRef<HTMLHeadingElement>(null);
  function select(o:Organization){setOrganization(o);window.scrollTo({top:0,behavior:'instant'})}
  function back(){setOrganization(null);window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>heading.current?.focus())}
- return <>{organization&&<OrganizationProfile organization={organization} year={year} filters={filters} onBack={back}/>}<div className="supplier-list" hidden={!!organization}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Organismos compradores en {year}</h1><p>Explorá quiénes compran, qué solicitan y quiénes son sus proveedores.{active(filters)?' Datos de la selección activa.':''}</p></div><OrganizationResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select}/><p className="supplier-method muted">Ranking por cantidad de llamados iniciados, no por gasto. El perfil también incluye adjudicaciones activas del período.</p></div></>
+ return <>{organization&&<OrganizationProfile organization={organization} year={year} filters={filters} onBack={back} onEntity={onEntity} onReturn={onReturn}/>}<div className="supplier-list" hidden={!!organization}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Organismos compradores en {year}</h1><p>Explorá quiénes compran, qué solicitan y quiénes son sus proveedores.{active(filters)?' Datos de la selección activa.':''}</p></div><OrganizationResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select}/><p className="supplier-method muted">Ranking por cantidad de llamados iniciados, no por gasto. El perfil también incluye adjudicaciones activas del período.</p></div></>
 }

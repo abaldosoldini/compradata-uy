@@ -9,6 +9,7 @@ import {fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
 import {FilterBar,readFilters,active,args,type Filters} from './filters';
 import {Providers} from './providers';
 import {Organizations} from './organizations';
+import {Explorer,type Entity,type EntityNavigation} from './explorer';
 type Year=2025|2026;
 async function annual(year:Year,filters:Filters):Promise<AnnualData>{
  if(active(filters))return rpc<AnnualData>('obtener_indicadores_filtrados',{p_anio:year,...args(filters)});
@@ -33,16 +34,13 @@ function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode
   </>}
  </div>
 }
-function Explorer({year,filters}:{year:Year,filters:Filters}){
- const [searchError,setSearchError]=useState('');const [query,setQuery]=useState('');const [submitted,setSubmitted]=useState('');const [searched,setSearched]=useState(false);const [results,setResults]=useState<Row[]>([]);const [busy,setBusy]=useState(false);const [page,setPage]=useState(0);
- useEffect(()=>{void search(0,'')},[]);
- async function search(p=0,text=query){if(busy)return;setBusy(true);setSearchError('');setResults([]);try{setResults(await rpc<Row[]>('buscar_contrataciones',{p_anio:year,...args(filters),p_texto:text,p_limite:25,p_offset:p*25}));setSubmitted(text);setPage(p);setSearched(true)}catch(e){setSearchError(String(e))}finally{setBusy(false)}}
- return <section className="panel"><p className="eyebrow">EXPLORADOR</p><h1>Explorador de contrataciones</h1><p>Buscá por producto, servicio o título. Dejá el campo vacío para explorar los llamados de {year} que coinciden con los filtros.</p><form onSubmit={e=>{e.preventDefault();void search()}}><input aria-label="Buscar productos o servicios" placeholder="Producto o servicio" maxLength={200} value={query} onChange={e=>setQuery(e.target.value)}/><button disabled={busy}>{busy?'Buscando…':'Buscar'}</button></form>{searchError&&<p role="alert">{searchError}</p>}{searched&&!busy&&!results.length&&!searchError&&<p role="status">No se encontraron llamados.</p>}<div className="table explorer-table" tabIndex={0} role="region" aria-label="Resultados de búsqueda"><table><thead><tr><th>Llamado</th><th>Organismo</th><th>Fecha</th><th>Modalidad</th></tr></thead><tbody>{results.map(r=><tr key={String(r.ocid)}><td>{r.titulo}</td><td>{r.organismo}</td><td>{fmtDate(r.fecha)}</td><td>{r.modalidad_detalle}</td></tr>)}</tbody></table></div><button disabled={busy||page===0} onClick={()=>void search(page-1,submitted)}>Anterior</button> <button disabled={busy||results.length<25} onClick={()=>void search(page+1,submitted)}>Siguiente</button></section>
-}
 function App(){
  const validTabs=['inicio','mercado','organismos','proveedores','explorador','metodologia'];
  const readTab=()=>{const hash=window.location.hash.slice(1);return (hash==='fuentes'||hash==='contacto')?'metodologia':validTabs.includes(hash)?hash:'inicio'};
  const [tab,setTab]=useState(readTab);
+ const [target,setTarget]=useState<{kind:'organismos'|'proveedores',entity:Entity}|null>(null);
+ const [explorerVisited,setExplorerVisited]=useState(tab==='explorador');
+ useEffect(()=>{if(tab==='explorador')setExplorerVisited(true);setTarget(t=>t&&t.kind!==tab?null:t)},[tab]);
  useEffect(()=>{if(['#fuentes','#contacto'].includes(window.location.hash))requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'}));},[tab]);
  useEffect(()=>{const sync=()=>{setTab(readTab());if(['#fuentes','#contacto'].includes(window.location.hash)){requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'}));}else window.scrollTo({top:0,behavior:'instant'});};window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const [marketMode,setMarketMode]=useState<MarketMode>('adjudicados');
@@ -68,6 +66,7 @@ function App(){
  },[year,tab,retry,cache,scope]);
  const tabs=[['inicio','General'],['mercado','Mercado'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){if(window.location.hash!==('#'+t))window.location.hash=t;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
+ const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:Year){setYear(y)}
  return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header><button className="brand" onClick={()=>go('inicio')}>Compras Públicas <span>UY</span></button><nav aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+id} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''}>{name}</a>)}<a className="nav-contact" href="#contacto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Actividad de contratación del Estado uruguayo, a partir de datos oficiales.</p></div>
@@ -89,9 +88,9 @@ function App(){
  {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
  {tab==='mercado'&&!data&&<SectionIntro title="Mercado de compras públicas" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>}
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
- {tab==='organismos'&&<Organizations year={year} filters={filters} data={data}/>}
- {tab==='proveedores'&&<Providers year={year} filters={filters} data={data}/>}
- {tab==='explorador'&&<Explorer key={cacheKey} year={year} filters={filters}/>}
+ {tab==='organismos'&&<Organizations key={target?.kind==='organismos'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='organismos'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
+ {tab==='proveedores'&&<Providers key={target?.kind==='proveedores'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='proveedores'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
+ {(tab==='explorador'||explorerVisited)&&<div className="explorer-root" hidden={tab!=='explorador'}><Explorer key={cacheKey} year={year} filters={filters} onEntity={openEntity}/></div>}
  {tab==='metodologia'&&<About/>}
  <footer><div><p>Compras Públicas · Iniciativa independiente · Datos abiertos ARCE / OCDS</p><p className="footer-credit">Desarrollado por <button className="text-button" onClick={()=>{window.location.hash='contacto'}}>Alessandro Baldo</button></p></div><button className="text-button" onClick={()=>go('metodologia')}>Metodología y fuentes →</button></footer></main></>
 }
