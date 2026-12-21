@@ -44,7 +44,7 @@ export function CategoryModalities({year,filters,preloaded}:{year:number,filters
  return <section className="panel category-modes" aria-label="Distribución de modalidades por rubro">
   <h2>{singleMode?'Llamados por rubro':'Modalidades de contratación por rubro'}</h2>
   <p className="muted">Último llamado con artículos registrados: {rows?fmtDate(latest):'—'}</p>
-  <p className="category-modes-intro">{singleMode?'La longitud de cada barra representa el número de llamados de ese rubro para la modalidad seleccionada.':'Cada barra representa el 100 % de los llamados de su rubro. Seleccioná una barra para ver el detalle por modalidad.'}</p>
+  <p className="category-modes-intro">{singleMode?'Barras proporcionales a los llamados por rubro.':'Cada barra equivale al 100 % del rubro. Seleccionala para ver el detalle.'}</p>
   {error?<p role="alert">No se pudo cargar la distribución. <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!rows?<p role="status">Cargando distribución por rubro…</p>:!group.length?<p>No hay llamados con artículos registrados en este período.</p>:<>
    <div className="cm-legend" aria-label="Modalidades de contratación">{legend.map(m=><span key={m.name}><i style={{background:m.color}}/>{m.name}</span>)}</div>
    <div className="cm-chart">
@@ -64,7 +64,7 @@ export function CategoryModalities({year,filters,preloaded}:{year:number,filters
      </div>
     })}
    </div>
-   <p className="muted cm-footnote">Un llamado puede pertenecer a más de un rubro. {!singleMode&&'Los porcentajes se calculan dentro de cada rubro, no sobre el total nacional.'}</p>
+   <p className="muted cm-footnote">Un llamado puede pertenecer a más de un rubro. {!singleMode&&'Porcentajes por rubro, no nacionales.'}</p>
   </>}
  </section>
 }
@@ -94,7 +94,7 @@ export function Modalities({year,filters,data}:{year:number,filters:Filters,data
     <div className="modality-kpis">
      <div><small>Llamados en la distribución</small><strong>{fmt(total)}</strong></div>
      <div><small>Modalidades registradas</small><strong>{fmt(distribution.filter(([name])=>name!==MISSING).length)}</strong></div>
-     <div><small>Modalidad más frecuente</small><strong className="modality-leader">{distribution[0][0]}</strong><span>{fmtPercent(percentage(distribution[0][1],total))} de los llamados de la distribución</span></div>
+     <div><small>Modalidad más frecuente</small><strong className="modality-leader">{distribution[0][0]}</strong><span>{fmtPercent(percentage(distribution[0][1],total))} de los llamados</span></div>
     </div>
     <div className="modality-ranking" aria-label="Llamados y participación por modalidad">
      {visible.map(([name,count])=><div className="modality-line" key={name}>
@@ -103,7 +103,7 @@ export function Modalities({year,filters,data}:{year:number,filters:Filters,data
      </div>)}
     </div>
     {distribution.length>6&&<button className="text-button modality-more" onClick={()=>setShowAll(v=>!v)} aria-expanded={showAll}>{showAll?'Ver principales modalidades':'Ver las '+distribution.length+' modalidades'} {showAll?'⌃':'⌄'}</button>}
-    <p className="muted">Participación sobre los {fmt(total)} llamados de la distribución. No representa montos adjudicados.{total!==Number(data.summary.llamados)?' Total de llamados según el resumen: '+fmt(data.summary.llamados)+'.':''}</p>
+    <p className="muted">Participación sobre {fmt(total)} llamados; no mide montos.{total!==Number(data.summary.llamados)?' Total de llamados según el resumen: '+fmt(data.summary.llamados)+'.':''}</p>
    </>}
   </section>
   <CategoryModalities year={year} filters={filters} preloaded={data.categoryModalities}/>

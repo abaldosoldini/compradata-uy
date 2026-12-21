@@ -35,11 +35,11 @@ function Profile({supplier,year,filters,onBack,onEntity,onReturn,onReset}:{suppl
     <div className="supplier-months" role="list" aria-label="Adjudicaciones activas por mes">{data.mensual.map(m=><div role="listitem" className="supplier-month" key={m.mes}><strong>{fmt(m.adjudicaciones)}</strong><div className="supplier-month-track" aria-hidden="true"><span style={{height:100*m.adjudicaciones/max+'%'}}/></div><small>{months[m.mes-1]}</small></div>)}</div>
    </section>
    <div className="supplier-detail-grid">
-    <BreakdownPanel title="Principales organismos compradores" rows={data.compradores} total={data.adjudicaciones} onClick={r=>r.organismo_id&&onEntity('organismos',{id:r.organismo_id,name:r.nombre})} footnote={data.organismos>10?'10 organismos con más adjudicaciones, de '+fmt(data.organismos)+' identificados.':'Organismos identificados en las adjudicaciones del proveedor.'}/>
+    <BreakdownPanel title="Principales organismos compradores" rows={data.compradores} total={data.adjudicaciones} onClick={r=>r.organismo_id&&onEntity('organismos',{id:r.organismo_id,name:r.nombre})} footnote={data.organismos>10?'10 organismos con más adjudicaciones, de '+fmt(data.organismos)+' identificados.':undefined}/>
     <div className="supplier-detail-side"><BreakdownPanel title="Modalidades de contratación" rows={data.modalidades} total={data.adjudicaciones}/><BreakdownPanel title="Rubros de las adjudicaciones" rows={data.categorias} total={data.adjudicaciones} normalize footnote="Una decisión puede incluir varios rubros; los recuentos no se suman."/></div>
    </div>
   </>}
-  <p className="supplier-method muted">Los indicadores cuentan decisiones de adjudicación activas, no facturación ni contratos en ejecución. Los rubros corresponden a los artículos de la decisión y no necesariamente a los entregados por cada proveedor en adjudicaciones compartidas.</p>
+  <details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Decisiones activas, no facturación ni contratos en ejecución. En adjudicaciones compartidas, los rubros no se atribuyen necesariamente a cada proveedor.</p></details>
   </>}
  </div>
 }
@@ -70,5 +70,5 @@ export function Providers({year,filters,data,initial,onEntity,onReturn,onReset,f
  const heading=useRef<HTMLHeadingElement>(null);
  function select(s:Supplier){setSupplier(s);window.scrollTo({top:0,behavior:'instant'})}
  function back(){setSupplier(null);window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>heading.current?.focus())}
- return <>{supplier&&<Profile supplier={supplier} year={year} filters={filters} onBack={back} onEntity={onEntity} onReturn={onReturn} onReset={onReset}/>}<div className="supplier-list" hidden={!!supplier}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Proveedores adjudicatarios en {year}</h1><p>Explorá quiénes le venden al Estado y consultá su perfil comercial.{active(filters)?' Datos de la selección activa.':''}</p></div><SupplierResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select} onReset={onReset} failed={failed}/><p className="supplier-method muted">Ranking por decisiones activas, no por facturación. Una decisión puede contar para más de un proveedor.</p></div></>
+ return <>{supplier&&<Profile supplier={supplier} year={year} filters={filters} onBack={back} onEntity={onEntity} onReturn={onReturn} onReset={onReset}/>}<div className="supplier-list" hidden={!!supplier}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Proveedores adjudicatarios en {year}</h1><p>Ranking y perfiles de adjudicatarios.</p></div><SupplierResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select} onReset={onReset} failed={failed}/><details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Ranking por decisiones activas, no por facturación. Una decisión puede incluir varios proveedores.</p></details></div></>
 }
