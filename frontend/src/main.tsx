@@ -16,18 +16,26 @@ async function annual(year:Year,filters:Filters):Promise<AnnualData>{
  return {summary,monthly,categories,modalities,buyers,suppliers};
 }
 function Trend({rows,summary}:{rows:Row[],summary:Row}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{let cleanup=()=>{};let disposed=false;void import('./charts').then(echarts=>{if(disposed||!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:45,right:20,top:20,bottom:55},xAxis:{type:'category',data:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic']},yAxis:{type:'value',minInterval:1},series:[{name:'Llamados',type:'bar',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.llamados??null),itemStyle:{color:'#4b91c1'}},{name:'Adjudicaciones activas',type:'line',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.adjudicaciones??null),itemStyle:{color:'#a07b36'}}]});const o=new ResizeObserver(()=>c.resize());o.observe(ref.current);cleanup=()=>{o.disconnect();c.dispose()}});return()=>{disposed=true;cleanup()}},[rows]);return <section className='panel'><h2>El ritmo de las compras públicas</h2><p className='muted'>Último llamado: {fmtDate(summary.ultimo_llamado)} · Última adjudicación activa: {fmtDate(summary.ultima_adjudicacion)}<br/>Eventos por mes de inicio o adjudicación. No representan una tasa de éxito.</p><div ref={ref} role="img" aria-label="Evolución mensual de llamados y adjudicaciones activas" style={{height:280}}/><details className="compare-details"><summary>Ver cifras mensuales</summary><table className="compare-table"><thead><tr><th>Mes</th><th>Llamados</th><th>Adjudicaciones</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{String(r.mes).slice(0,7)}</td><td>{fmt(r.llamados)}</td><td>{fmt(r.adjudicaciones)}</td></tr>)}</tbody></table></details></section>}
-function Ranking({rows,label,value,title,recordNote}:{rows:Row[],label:string,value:string,title:string,recordNote:string}){return <section className='panel'><h2>{title}</h2><p className='muted'>{recordNote}</p><div className="table" tabIndex={0} role="region" aria-label={title}><table className='ranking'><thead><tr><th>Pos.</th><th>Nombre</th><th>Cantidad</th></tr></thead><tbody>{!rows.length&&<tr><td colSpan={3}>No hay resultados para esta selección.</td></tr>}{rows.map((r,i)=><tr key={i}><td>{i+1}</td><td>{r[label]}</td><td>{fmt(r[value])}</td></tr>)}</tbody></table></div></section>}
+function SectionIntro({title,year,description,filters}:{title:string,year:Year,description:string,filters:Filters}){return <div className="hero overview-hero analytical-hero"><h1>{title} en {year}</h1><p>{description}{active(filters)?' Datos de la selección activa.':''}</p></div>}
+function Ranking({rows,label,value,title,recordNote,entityLabel,eventLabel,entityCount,eventCount,showRank=true,filtered}:{rows:Row[],label:string,value:string,title:string,recordNote:string,entityLabel:string,eventLabel:string,entityCount:unknown,eventCount:unknown,showRank?:boolean,filtered:boolean}){
+ const ranked=rows.filter(r=>r[label==='organismo'?'organismo_id':'proveedor_id']!=null);
+ return <section className="panel scoped-ranking">
+  <div className="analysis-summary"><div><small>{entityLabel}</small><strong>{fmt(entityCount)}</strong></div><div><small>{eventLabel}</small><strong>{fmt(eventCount)}</strong></div><span className="muted">{recordNote}</span></div>
+  <div className="ranking-heading"><h2>{title}</h2>{ranked.length>0&&showRank&&<span className="muted">Mostrando {fmt(ranked.length)} de {fmt(entityCount)}</span>}</div>
+  <div className="table" tabIndex={0} role="region" aria-label={title}><table className={'ranking'+(!showRank?' ranking-single':'')}><thead><tr>{showRank&&<th scope="col">Pos.</th>}<th scope="col">{label==='organismo'?'Organismo':'Proveedor'}</th><th scope="col">{eventLabel}</th></tr></thead><tbody>{!ranked.length&&<tr><td colSpan={showRank?3:2}>{filtered?'No hay resultados para los filtros seleccionados.':'No hay resultados en este año.'}</td></tr>}{ranked.map((r,i)=><tr key={i}>{showRank&&<td>{i+1}</td>}<td>{r[label]??r[label==='organismo'?'organismo_id':'proveedor_id']}</td><td>{fmt(r[value])}</td></tr>)}</tbody></table></div>
+ </section>
+}
 type MarketMode='adjudicados'|'llamados';
 function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode:MarketMode,setMode:(mode:MarketMode)=>void,filters:Filters}){
  return <div className="market">
-  <div className="market-intro"><p className="eyebrow">MERCADO</p><h1>¿Qué compra el Estado?</h1><p>Consultá los artículos adjudicados o explorá las solicitudes del Estado.</p></div>
+  <SectionIntro title="Mercado de compras públicas" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>
   <div className="segmented market-switch" role="group" aria-label="Análisis de mercado">
    <button aria-pressed={mode==='adjudicados'} onClick={()=>setMode('adjudicados')}>Artículos adjudicados</button>
    <button aria-pressed={mode==='llamados'} onClick={()=>setMode('llamados')}>Llamados y modalidades</button>
   </div>
   {mode==='adjudicados'?<AwardedProducts key={year} year={year} filters={filters}/>:<>
    <Trend rows={data.monthly} summary={data.summary}/>
-   <CategoryModalities key={year} year={year} filters={filters}/>
+   <CategoryModalities key={year} year={year} filters={filters} preloaded={data.categoryModalities}/>
   </>}
  </div>
 }
@@ -85,9 +93,12 @@ function App(){
  </section></>}
  {error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
  {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
+ {tab==='mercado'&&!data&&<SectionIntro title="Mercado de compras públicas" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>}
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
- {tab==='organismos'&&data&&<><p className="eyebrow">ORGANISMOS</p><h1>¿Quiénes compran?</h1><p>Ranking por cantidad de llamados iniciados en {year}, no por gasto.</p><Ranking rows={data.buyers} label="organismo" value="llamados" title="Principales organismos compradores" recordNote={'Último llamado del año: '+fmtDate(data.summary.ultimo_llamado)}/></>}
- {tab==='proveedores'&&data&&<><p className="eyebrow">PROVEEDORES</p><h1>¿Quiénes le venden al Estado?</h1><p>Ranking por número de adjudicaciones activas, no por facturación.</p><Ranking rows={data.suppliers} label="proveedor" value="adjudicaciones" title="Principales adjudicatarios" recordNote={'Última adjudicación activa con proveedor: '+fmtDate(data.summary.ultima_adjudicacion_proveedor)}/></>}
+ {tab==='organismos'&&<SectionIntro title="Organismos compradores" year={year} filters={filters} description="Actividad por cantidad de llamados iniciados, no por gasto."/>}
+ {tab==='organismos'&&data&&<Ranking rows={data.buyers} label="organismo" value="llamados" title={filters.buyer?'Organismo seleccionado':'Organismos por cantidad de llamados'} recordNote={'Último llamado: '+fmtDate(data.summary.ultimo_llamado)} entityLabel="Organismos con llamados" eventLabel="Llamados" entityCount={data.summary.organismos} eventCount={data.summary.llamados} showRank={!filters.buyer} filtered={active(filters)}/>} 
+ {tab==='proveedores'&&<SectionIntro title="Proveedores adjudicatarios" year={year} filters={filters} description="Decisiones activas por proveedor, no facturación. Una decisión puede contar para más de un proveedor."/>}
+ {tab==='proveedores'&&data&&<Ranking rows={data.suppliers} label="proveedor" value="adjudicaciones" title="Proveedores por adjudicaciones activas" recordNote={'Última adjudicación con proveedor: '+fmtDate(data.summary.ultima_adjudicacion_proveedor)} entityLabel="Proveedores distintos" eventLabel="Adjudicaciones activas" entityCount={data.summary.proveedores} eventCount={data.summary.adjudicaciones} filtered={active(filters)}/>} 
  {tab==='explorador'&&<Explorer key={cacheKey} year={year} filters={filters}/>}
  {tab==='metodologia'&&<About/>}
  <footer><div><p>Compras Públicas · Iniciativa independiente · Datos abiertos ARCE / OCDS</p><p className="footer-credit">Desarrollado por <button className="text-button" onClick={()=>{window.location.hash='contacto'}}>Alessandro Baldo</button></p></div><button className="text-button" onClick={()=>go('metodologia')}>Metodología y fuentes →</button></footer></main></>
