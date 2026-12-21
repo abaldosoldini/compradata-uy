@@ -36,7 +36,7 @@ function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode
 }
 function App(){
  const validTabs=['inicio','mercado','organismos','proveedores','explorador','metodologia'];
- const pathFor=(t:string)=>t==='mercado'?'articulos':t==='explorador'?'contrataciones':t;
+ const pathFor=(t:string)=>t==='mercado'?'articulos':t;
  const readTab=()=>{const hash=window.location.hash.slice(1);const id=hash==='articulos'?'mercado':hash==='contrataciones'?'explorador':hash;return (id==='fuentes'||id==='contacto')?'metodologia':validTabs.includes(id)?id:'inicio'};
  const [tab,setTab]=useState(readTab);
  const [target,setTarget]=useState<{kind:'organismos'|'proveedores',entity:Entity}|null>(null);
@@ -65,7 +65,7 @@ function App(){
    }).catch(e=>{if(!ignore)setError(e instanceof Error?e.message:String(e))});
    return()=>{ignore=true};
  },[year,tab,retry,cache,scope]);
- const tabs=[['inicio','General'],['explorador','Contrataciones'],['mercado','Artículos'],['organismos','Organismos'],['proveedores','Proveedores'],['metodologia','Sobre el proyecto']];
+ const tabs=[['inicio','General'],['mercado','Artículos'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){const path=pathFor(t);if(window.location.hash!==('#'+path))window.location.hash=path;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
  const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:Year){setYear(y)}
@@ -76,10 +76,10 @@ function App(){
  <section className="year-explore" aria-label={'Explorar compras de '+year}>
  <h2>Explorá las compras públicas de {year}</h2>
  <div className="guide year-guide">{[
- ['explorador','Contrataciones','Buscá llamados, consultá sus artículos y proveedores y accedé a la fuente oficial.','Buscar llamados'],
  ['mercado','Artículos y rubros','Artículos adjudicados, rubros solicitados y modalidades de contratación.','Ver artículos'],
  ['organismos','Organismos compradores','Ranking y perfiles de organismos compradores.','Ver organismos'],
- ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores']
+ ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores'],
+ ['explorador','Explorador de contrataciones','Consultá llamados registrados, sus artículos y proveedores y la fuente oficial.','Explorar llamados']
  ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
  <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong><small>Conocé los criterios y el origen de los datos.</small></span><span aria-hidden="true">→</span></button>

@@ -25,7 +25,7 @@ function Profile({supplier,year,filters,onBack,onEntity,onReturn}:{supplier:Supp
  useEffect(()=>{let ignore=false;setError('');rpc<ProfileData>('obtener_perfil_proveedor',{p_anio:year,p_proveedor:supplier.id,...args(filters)}).then(d=>{if(!ignore)setResult({key,data:d})}).catch(()=>{if(!ignore)setError('No se pudo cargar el perfil comercial.')});return()=>{ignore=true}},[key,retry]);
  const max=Math.max(1,...(data?.mensual.map(m=>m.adjudicaciones)??[]));
  return <div className="supplier-profile">
-  <button className="text-button supplier-back" onClick={onBack}>← Volver a proveedores</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver a contrataciones</button>}
+  <button className="text-button supplier-back" onClick={onBack}>← Volver a proveedores</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver al explorador</button>}
   <div className="hero overview-hero analytical-hero"><h1 ref={title} tabIndex={-1}>{supplier.name}</h1><p>Perfil comercial · {year}{active(filters)?' · Según los filtros activos':''}</p></div>
   {error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!data?<p role="status">Cargando perfil comercial…</p>:<>
   <div className="cards supplier-kpis">{[['Adjudicaciones activas',data.adjudicaciones],['Organismos compradores',data.organismos],['Rubros identificados',data.rubros]].map(([label,value])=><section className="panel" key={label}><small>{label}</small><strong className="metric">{fmt(value)}</strong></section>)}</div>
