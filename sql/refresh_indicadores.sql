@@ -20,5 +20,8 @@ REFRESH MATERIALIZED VIEW indicadores.cache_filtro_articulos;
 REFRESH MATERIALIZED VIEW indicadores.cache_filtro_proveedores;
 REFRESH MATERIALIZED VIEW indicadores.cache_filtro_categorias;
 REFRESH MATERIALIZED VIEW indicadores.cache_opciones_globales;
+REFRESH MATERIALIZED VIEW indicadores.cache_filtro_proveedores_dim;
+REFRESH MATERIALIZED VIEW indicadores.cache_indicadores_amplios;
+REFRESH MATERIALIZED VIEW indicadores.cache_catalogo_familias;
 COMMIT;
 
