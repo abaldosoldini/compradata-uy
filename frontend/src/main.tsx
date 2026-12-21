@@ -23,10 +23,10 @@ function SectionIntro({title,year,description,filters}:{title:string,year:Year,d
 type MarketMode='adjudicados'|'llamados';
 function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode:MarketMode,setMode:(mode:MarketMode)=>void,filters:Filters}){
  return <div className="market">
-  <SectionIntro title="Mercado de compras públicas" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>
-  <div className="segmented market-switch" role="group" aria-label="Análisis de mercado">
+  <SectionIntro title="Artículos y rubros" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>
+  <div className="segmented market-switch" role="group" aria-label="Análisis de artículos y rubros">
    <button aria-pressed={mode==='adjudicados'} onClick={()=>setMode('adjudicados')}>Artículos adjudicados</button>
-   <button aria-pressed={mode==='llamados'} onClick={()=>setMode('llamados')}>Llamados y modalidades</button>
+   <button aria-pressed={mode==='llamados'} onClick={()=>setMode('llamados')}>Rubros y modalidades</button>
   </div>
   {mode==='adjudicados'?<AwardedProducts key={year} year={year} filters={filters}/>:<>
    <Trend rows={data.monthly} summary={data.summary}/>
@@ -36,7 +36,8 @@ function Market({year,data,mode,setMode,filters}:{year:Year,data:AnnualData,mode
 }
 function App(){
  const validTabs=['inicio','mercado','organismos','proveedores','explorador','metodologia'];
- const readTab=()=>{const hash=window.location.hash.slice(1);return (hash==='fuentes'||hash==='contacto')?'metodologia':validTabs.includes(hash)?hash:'inicio'};
+ const pathFor=(t:string)=>t==='mercado'?'articulos':t==='explorador'?'contrataciones':t;
+ const readTab=()=>{const hash=window.location.hash.slice(1);const id=hash==='articulos'?'mercado':hash==='contrataciones'?'explorador':hash;return (id==='fuentes'||id==='contacto')?'metodologia':validTabs.includes(id)?id:'inicio'};
  const [tab,setTab]=useState(readTab);
  const [target,setTarget]=useState<{kind:'organismos'|'proveedores',entity:Entity}|null>(null);
  const [explorerVisited,setExplorerVisited]=useState(tab==='explorador');
@@ -64,21 +65,21 @@ function App(){
    }).catch(e=>{if(!ignore)setError(e instanceof Error?e.message:String(e))});
    return()=>{ignore=true};
  },[year,tab,retry,cache,scope]);
- const tabs=[['inicio','General'],['mercado','Mercado'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
- function go(t:string){if(window.location.hash!==('#'+t))window.location.hash=t;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
+ const tabs=[['inicio','General'],['explorador','Contrataciones'],['mercado','Artículos'],['organismos','Organismos'],['proveedores','Proveedores'],['metodologia','Sobre el proyecto']];
+ function go(t:string){const path=pathFor(t);if(window.location.hash!==('#'+path))window.location.hash=path;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
  const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:Year){setYear(y)}
- return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header><button className="brand" onClick={()=>go('inicio')}>Compras Públicas <span>UY</span></button><nav aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+id} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''}>{name}</a>)}<a className="nav-contact" href="#contacto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
+ return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header><button className="brand" onClick={()=>go('inicio')}>Compras Públicas <span>UY</span></button><nav aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+pathFor(id)} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''}>{name}</a>)}<a className="nav-contact" href="#contacto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Actividad de contratación del Estado uruguayo, a partir de datos oficiales.</p></div>
  {data&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {data&&<Trend rows={data.monthly} summary={data.summary}/>}
  <section className="year-explore" aria-label={'Explorar compras de '+year}>
  <h2>Explorá las compras públicas de {year}</h2>
  <div className="guide year-guide">{[
- ['mercado','Productos y servicios','Artículos adjudicados, rubros y modalidades de contratación.','Ver mercado'],
+ ['explorador','Contrataciones','Buscá llamados, consultá sus artículos y proveedores y accedé a la fuente oficial.','Buscar llamados'],
+ ['mercado','Artículos y rubros','Artículos adjudicados, rubros solicitados y modalidades de contratación.','Ver artículos'],
  ['organismos','Organismos compradores','Ranking y perfiles de organismos compradores.','Ver organismos'],
- ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores'],
- ['explorador','Explorador de llamados','Encontrá contrataciones por producto, servicio o título.','Buscar llamados']
+ ['proveedores','Proveedores adjudicatarios','Ranking y perfiles comerciales de adjudicatarios.','Ver proveedores']
  ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
  <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong><small>Conocé los criterios y el origen de los datos.</small></span><span aria-hidden="true">→</span></button>
@@ -86,7 +87,7 @@ function App(){
  </section></>}
  {error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
  {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
- {tab==='mercado'&&!data&&<SectionIntro title="Mercado de compras públicas" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>}
+ {tab==='mercado'&&!data&&<SectionIntro title="Artículos y rubros" year={year} filters={filters} description="Artículos adjudicados, rubros solicitados y modalidades de contratación."/>}
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
  {tab==='organismos'&&<Organizations key={target?.kind==='organismos'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='organismos'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {tab==='proveedores'&&<Providers key={target?.kind==='proveedores'?target.entity.id:'list'} year={year} filters={filters} data={data} initial={target?.kind==='proveedores'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
