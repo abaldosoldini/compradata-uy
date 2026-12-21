@@ -3,7 +3,7 @@ const stages=[
  ['Fuente','ARCE / OCDS','Descargas oficiales compiladas de 2025 y 2026.'],
  ['Procesamiento','Python','Normalización, reconciliación de claves y tratamiento de datos faltantes.'],
  ['Datos e indicadores','PostgreSQL · Supabase','Modelo relacional, consultas SQL y API pública de lectura.'],
- ['Producto web','React · TypeScript · ECharts','Exploración interactiva, períodos comparables y publicación en Cloudflare Pages.']
+ ['Producto web','React · TypeScript · ECharts','Exploración interactiva por año y filtros globales; publicación en Cloudflare Pages.']
 ];
 export function About(){return <article className="about">
  <section className="project-introduction" aria-labelledby="project-title">
@@ -20,14 +20,14 @@ export function About(){return <article className="about">
   <h3>Cómo está construido</h3><ol className="case-pipeline">{stages.map(([name,tech,desc])=><li key={name}><span className="stage-name">{name}</span><strong>{tech}</strong><p>{desc}</p></li>)}</ol>
   <h3>Decisiones que respaldan el resultado</h3><div className="evidence-grid">
    <div><h4>Ingeniería de datos</h4><p>Reconciliación por identificador entre origen y base; conservación de los valores faltantes en lugar de inventar categorías o fechas.</p><a href={repo+'/blob/main/docs/completitud_archivos.md'}>Ver auditoría de completitud →</a></div>
-   <div><h4>Estadística aplicada</h4><p>Separación de llamados y adjudicaciones; comparación de períodos equivalentes y exclusión del mes incompleto.</p><a href={repo+'/blob/main/docs/methodology.md'}>Consultar metodología →</a></div>
+   <div><h4>Estadística aplicada</h4><p>Separación de llamados y adjudicaciones; conteos por fecha del evento y por año.</p><a href={repo+'/blob/main/docs/methodology.md'}>Consultar metodología →</a></div>
    <div><h4>Desarrollo e integración</h4><p>Consultas SQL, API de lectura y una interfaz pública sin registro. No depende de IA en producción: los indicadores se calculan de forma determinista.</p><a href={repo+'/tree/main/frontend'}>Ver implementación →</a></div>
   </div>
  </section>
  <section className="case-section methodology" id="fuentes"><h2>Cobertura, metodología y fuentes</h2><p>Los datos proceden de ARCE, recopilados en formato OCDS por el <a href="https://data.open-contracting.org/es/publication/43">Registro de Datos de Open Contracting Partnership</a>. Licencia de Datos Abiertos – Uruguay.</p>
  <details open><summary>Qué representan los indicadores</summary><p>Los llamados se cuentan por fecha de inicio (hora de Uruguay) y las adjudicaciones activas por fecha de adjudicación. Son eventos distintos; las adjudicaciones no confirman entrega ni pago. Los rubros pueden superponerse. No se publican montos monetarios ni estimaciones nacionales.</p></details>
  <details><summary>Completitud y valores faltantes</summary><p>Se reconciliaron las claves de las entidades normalizadas de las dos descargas con PostgreSQL; no todos los atributos de OCDS ni todas las compras nacionales. Fechas faltantes o inválidas quedan sin fecha normalizada y fuera de los indicadores anuales. No se imputan modalidades ni códigos de catálogo ausentes. Los artículos se cuentan una vez por adjudicación activa.</p></details>
- <details><summary>Comparación entre años</summary><p>Los años se definen por fecha del evento, no por fecha de actualización del archivo. El comparador utiliza los mismos meses calendario y excluye el mes de la última actualización. Esto no garantiza cobertura equivalente; no se presentan porcentajes de crecimiento. Las fechas de últimos eventos se calculan dentro del período.</p></details>
+ <details><summary>Períodos de consulta</summary><p>Los años se definen por fecha del evento, no por fecha de actualización del archivo. Las fechas de últimos eventos se calculan dentro del año seleccionado. El año en curso puede tener cobertura parcial.</p></details>
  <div className="profile-actions"><a className="secondary-link" href={repo}>Repositorio y documentación</a><a className="secondary-link" href={repo+'/blob/main/docs/completitud_archivos.md'}>Auditoría de datos</a></div></section>
  <section className="profile-hero" id="contacto" aria-labelledby="profile-name"><div className="profile-intro"><p className="eyebrow">Sobre el desarrollador</p><h2 id="profile-name">Alessandro Baldo</h2><p className="profile-title">Automatización, integración de sistemas y análisis de datos</p><p>Estudiante de Licenciatura en Estadística en la Udelar, con formación en automatización con IA. Desarrollador de Compras Públicas UY.</p><div className="profile-actions"><a className="primary-link" href="https://www.linkedin.com/in/abaldosoldini/">Contactarme por LinkedIn ↗</a><a className="secondary-link" href="https://github.com/abaldosoldini">GitHub ↗</a><a className="phone-link" href="tel:+59898307956">+598 98 307 956</a></div></div><aside className="profile-aside"><h2>Contacto</h2><p>¿Tenés consultas, sugerencias o interés en colaborar con el proyecto? Podés contactarme directamente.</p></aside></section>
  </article>}

@@ -5,7 +5,7 @@ import {rpc} from './services/api';
 import './styles.css';
 import {AwardedProducts} from './awarded-products';
 import {CategoryModalities} from './category-modalities';
-import {Comparison,fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
+import {fmt,fmtDate,metrics,type Row,type AnnualData} from './comparison';
 import {FilterBar,readFilters,active,args,type Filters} from './filters';
 type Year=2025|2026;
 async function annual(year:Year,filters:Filters):Promise<AnnualData>{
@@ -38,7 +38,7 @@ function Explorer({year,filters}:{year:Year,filters:Filters}){
  return <section className="panel"><p className="eyebrow">EXPLORADOR</p><h1>Explorador de contrataciones</h1><p>Buscá por producto, servicio o título. Dejá el campo vacío para explorar los llamados de {year} que coinciden con los filtros.</p><form onSubmit={e=>{e.preventDefault();void search()}}><input aria-label="Buscar productos o servicios" placeholder="Producto o servicio" maxLength={200} value={query} onChange={e=>setQuery(e.target.value)}/><button disabled={busy}>{busy?'Buscando…':'Buscar'}</button></form>{searchError&&<p role="alert">{searchError}</p>}{searched&&!busy&&!results.length&&!searchError&&<p role="status">No se encontraron llamados.</p>}<div className="table explorer-table" tabIndex={0} role="region" aria-label="Resultados de búsqueda"><table><thead><tr><th>Llamado</th><th>Organismo</th><th>Fecha</th><th>Modalidad</th></tr></thead><tbody>{results.map(r=><tr key={String(r.ocid)}><td>{r.titulo}</td><td>{r.organismo}</td><td>{fmtDate(r.fecha)}</td><td>{r.modalidad_detalle}</td></tr>)}</tbody></table></div><button disabled={busy||page===0} onClick={()=>void search(page-1,submitted)}>Anterior</button> <button disabled={busy||results.length<25} onClick={()=>void search(page+1,submitted)}>Siguiente</button></section>
 }
 function App(){
- const validTabs=['inicio','mercado','organismos','proveedores','explorador','comparacion','metodologia'];
+ const validTabs=['inicio','mercado','organismos','proveedores','explorador','metodologia'];
  const readTab=()=>{const hash=window.location.hash.slice(1);return (hash==='fuentes'||hash==='contacto')?'metodologia':validTabs.includes(hash)?hash:'inicio'};
  const [tab,setTab]=useState(readTab);
  useEffect(()=>{if(['#fuentes','#contacto'].includes(window.location.hash))requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'}));},[tab]);
@@ -51,12 +51,11 @@ function App(){
  const [cache,setCache]=useState<Record<string,AnnualData>>({});
  const [error,setError]=useState('');
  const [retry,setRetry]=useState(0);
- const compare=tab==='comparacion';
  const cacheKey=year+scope;
  const data=cache[cacheKey];
  useEffect(()=>{
    let ignore=false;
-   if(compare||tab==='metodologia'||tab==='explorador'){setError('');return;}
+   if(tab==='metodologia'||tab==='explorador'){setError('');return;}
    const missing=data?[]:[year];
    setError('');
    if(!missing.length)return;
@@ -64,12 +63,11 @@ function App(){
      if(!ignore)setCache(prev=>({...prev,...Object.fromEntries(entries)}));
    }).catch(e=>{if(!ignore)setError(e instanceof Error?e.message:String(e))});
    return()=>{ignore=true};
- },[year,tab,compare,retry,cache,scope]);
+ },[year,tab,retry,cache,scope]);
  const tabs=[['inicio','General'],['mercado','Mercado'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){if(window.location.hash!==('#'+t))window.location.hash=t;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
- function chooseYear(y:Year){setYear(y);if(compare)go('inicio')}
- return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header><button className="brand" onClick={()=>go('inicio')}>Compras Públicas <span>UY</span></button><nav aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+id} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''}>{name}</a>)}<a className="nav-contact" href="#contacto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={!compare&&year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={!compare&&year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{compare?'Comparación de 2025 y 2026 · Períodos equivalentes.':`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
- {compare&&<Comparison key={scope} filters={filters}/>}
+ function chooseYear(y:Year){setYear(y)}
+ return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header><button className="brand" onClick={()=>go('inicio')}>Compras Públicas <span>UY</span></button><nav aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+id} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''}>{name}</a>)}<a className="nav-contact" href="#contacto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Actividad de contratación del Estado uruguayo, a partir de datos oficiales.</p></div>
  {data&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {data&&<Trend rows={data.monthly} summary={data.summary}/>}
@@ -81,13 +79,12 @@ function App(){
  ['proveedores','Proveedores adjudicatarios','Ranking por cantidad de adjudicaciones activas.','Ver proveedores'],
  ['explorador','Explorador de llamados','Encontrá contrataciones por producto, servicio o título.','Buscar llamados']
  ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
- <div className="overview-resources" aria-label="Comparación y metodología">
-  <button type="button" onClick={()=>go('comparacion')}><span><strong>Comparación 2025–2026</strong><small>Analizá períodos equivalentes de ambos años.</small></span><span aria-hidden="true">→</span></button>
+ <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong><small>Conocé los criterios y el origen de los datos.</small></span><span aria-hidden="true">→</span></button>
  </div>
  </section></>}
  {error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
- {!compare&&!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
+ {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
  {tab==='organismos'&&data&&<><p className="eyebrow">ORGANISMOS</p><h1>¿Quiénes compran?</h1><p>Ranking por cantidad de llamados iniciados en {year}, no por gasto.</p><Ranking rows={data.buyers} label="organismo" value="llamados" title="Principales organismos compradores" recordNote={'Último llamado del año: '+fmtDate(data.summary.ultimo_llamado)}/></>}
  {tab==='proveedores'&&data&&<><p className="eyebrow">PROVEEDORES</p><h1>¿Quiénes le venden al Estado?</h1><p>Ranking por número de adjudicaciones activas, no por facturación.</p><Ranking rows={data.suppliers} label="proveedor" value="adjudicaciones" title="Principales adjudicatarios" recordNote={'Última adjudicación activa con proveedor: '+fmtDate(data.summary.ultima_adjudicacion_proveedor)}/></>}
