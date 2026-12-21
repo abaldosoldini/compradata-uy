@@ -73,7 +73,19 @@ function App(){
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Actividad de contratación del Estado uruguayo, a partir de datos oficiales.</p></div>
  {data&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {data&&<Trend rows={data.monthly} summary={data.summary}/>}
- <h2>Explorá el mercado de las compras públicas</h2><div className="guide">{[['mercado','02','¿Qué compra el Estado?','Consultá los productos y servicios adjudicados, rubros y modalidades.'],['organismos','03','¿Quiénes compran?','Identificá los organismos con más llamados.'],['proveedores','04','¿Quiénes le venden?','Conocé los proveedores con más adjudicaciones.'],['explorador','05','Buscá contrataciones','Buscá llamados por producto, servicio o título.'],['comparacion','06','¿Cómo evolucionan las compras públicas?','Compará la actividad de 2025 y 2026 durante períodos equivalentes.'],['metodologia','07','Detrás de los datos','Conocé las fuentes, los criterios y la arquitectura del observatorio.']].map(([id,n,t,d])=><button className="guide-card" key={id} onClick={()=>go(id)}><span className="eyebrow">{({mercado:'MERCADO',organismos:'ORGANISMOS',proveedores:'PROVEEDORES',explorador:'BUSCADOR',metodologia:'METODOLOGÍA',comparacion:'COMPARACIÓN'} as Record<string,string>)[id]}</span><strong>{t}</strong><span>{d}</span><b>{id==='comparacion'?'Comparar períodos →':id==='explorador'?'Buscar llamados →':id==='metodologia'?'Conocer el proyecto →':'Ver análisis →'}</b></button>)}</div></>}
+ <section className="year-explore" aria-label={'Explorar compras de '+year}>
+ <h2>Explorá las compras públicas de {year}</h2>
+ <div className="guide year-guide">{[
+ ['mercado','Productos y servicios','Artículos adjudicados, rubros y modalidades de contratación.','Ver mercado'],
+ ['organismos','Organismos compradores','Ranking por cantidad de llamados iniciados.','Ver organismos'],
+ ['proveedores','Proveedores adjudicatarios','Ranking por cantidad de adjudicaciones activas.','Ver proveedores'],
+ ['explorador','Explorador de llamados','Encontrá contrataciones por producto, servicio o título.','Buscar llamados']
+ ].map(([id,title,description,action])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b>{action} →</b></button>)}</div>
+ <div className="overview-resources" aria-label="Comparación y metodología">
+  <button type="button" onClick={()=>go('comparacion')}><span><strong>Comparación 2025–2026</strong><small>Analizá períodos equivalentes de ambos años.</small></span><span aria-hidden="true">→</span></button>
+  <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong><small>Conocé los criterios y el origen de los datos.</small></span><span aria-hidden="true">→</span></button>
+ </div>
+ </section></>}
  {error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="alert">{error} <button onClick={()=>{setError('');setRetry(r=>r+1)}}>Reintentar</button></p>}
  {!compare&&!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&<p role="status">Cargando indicadores…</p>}
  {tab==='mercado'&&data&&<Market key={cacheKey} year={year} filters={filters} data={data} mode={marketMode} setMode={setMarketMode}/>}
