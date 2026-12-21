@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {active,args,type Filters} from './filters';
 import {rpc} from './services/api';
 
 export type Row=Record<string,string|number|null>;
@@ -84,7 +85,7 @@ function Distribution({earlier,later,dimension,setDimension}:{earlier:PeriodData
     </tbody></table></div>
   </section>
 }
-export function Comparison(){
+export function Comparison({filters}:{filters:Filters}){
   const [range,setRange]=useState<{desde:number,hasta:number|null}>({desde:1,hasta:null});
   const [data,setData]=useState<PeriodComparison|null>(null);
   const [loading,setLoading]=useState(true);
@@ -96,14 +97,19 @@ export function Comparison(){
     let ignore=false;
     setLoading(true);setError('');
     rpc<PeriodComparison>('obtener_comparacion_periodo',{p_mes_desde:range.desde,p_mes_hasta:range.hasta})
-      .then(result=>{
+      .then(async result=>{
+        if(active(filters)&&result.earlier&&result.later){
+          const a={...args(filters),p_mes_desde:result.desde,p_mes_hasta:result.hasta};
+          const [earlier,later]=await Promise.all([rpc<PeriodData>('obtener_indicadores_filtrados',{p_anio:2025,...a}),rpc<PeriodData>('obtener_indicadores_filtrados',{p_anio:2026,...a})]);
+          result={...result,earlier,later};
+        }
         if(ignore)return;
         if(!result.earlier||!result.later)throw new Error('No hay un período equivalente disponible.');
         setData(result);
       }).catch(()=>{if(!ignore)setError('No pudimos cargar la comparación.')})
       .finally(()=>{if(!ignore)setLoading(false)});
     return()=>{ignore=true};
-  },[range,retry]);
+  },[range,retry,filters]);
   const end=range.hasta??data?.maxMes??1;
   const matches=!!data&&data.desde===range.desde&&data.hasta===end;
   const ready=matches&&!loading&&!error&&data?.earlier&&data?.later;

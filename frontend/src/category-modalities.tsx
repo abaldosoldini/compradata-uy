@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import {fmt,fmtDate} from './comparison';
+import {active,args,type Filters} from './filters';
 import {rpc} from './services/api';
 
 type Row={familia_codigo:number|null,familia:string|null,modalidad:string,llamados:number,ultima_fecha:string};
@@ -28,14 +29,14 @@ function families(rows:Row[]){
  }
  return [...groups.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es'));
 }
-export function CategoryModalities({year}:{year:number}){
+export function CategoryModalities({year,filters}:{year:number,filters:Filters}){
  const [rows,setRows]=useState<Row[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  const [expanded,setExpanded]=useState<string|null>(null);
  useEffect(()=>{
   let ignore=false;setRows(null);setError(false);setExpanded(null);
-  rpc<Row[]>('obtener_modalidades_por_rubro',{p_anio:year}).then(data=>{if(!ignore)setRows(data)}).catch(()=>{if(!ignore)setError(true)});
+  (active(filters)?rpc<{categoryModalities:Row[]}>('obtener_indicadores_filtrados',{p_anio:year,...args(filters)}).then(r=>r.categoryModalities):rpc<Row[]>('obtener_modalidades_por_rubro',{p_anio:year})).then(data=>{if(!ignore)setRows(data)}).catch(()=>{if(!ignore)setError(true)});
   return()=>{ignore=true};
- },[year,retry]);
+ },[year,retry,filters]);
  const group=rows?families(rows):[];
  const legend=COLORS.filter(m=>rows?.some(r=>groupMode(r.modalidad)===m.name&&r.llamados>0));
  const latest=rows?.reduce((date,r)=>r.ultima_fecha>date?r.ultima_fecha:date,'');

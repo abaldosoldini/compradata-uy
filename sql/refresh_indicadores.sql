@@ -15,5 +15,9 @@ REFRESH MATERIALIZED VIEW indicadores.cache_corte_comparacion;
 REFRESH MATERIALIZED VIEW indicadores.cache_fechas_mensuales;
 REFRESH MATERIALIZED VIEW indicadores.cache_articulos_adjudicados;
 REFRESH MATERIALIZED VIEW indicadores.cache_modalidades_por_rubro;
+REFRESH MATERIALIZED VIEW indicadores.cache_filtro_adjudicaciones;
+REFRESH MATERIALIZED VIEW indicadores.cache_filtro_articulos;
+REFRESH MATERIALIZED VIEW indicadores.cache_filtro_proveedores;
+REFRESH MATERIALIZED VIEW indicadores.cache_filtro_categorias;
 COMMIT;
 
