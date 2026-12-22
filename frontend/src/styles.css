@@ -46,7 +46,6 @@ main .hero button.text-button,main .hero button.text-button:hover{background:tra
 .summary-table tbody th{font-weight:550}
 .summary-table tbody td{font-family:Georgia,serif;font-size:clamp(19px,2.5vw,29px);color:var(--ink)}
 .year-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.year-2025{background:#8b9bac}.year-2026{background:#356b91}
 .compare-details{margin-top:14px;color:var(--muted);font-size:13px}
 .compare-details summary{cursor:pointer;color:#356b91}
 @media(max-width:760px){.period-bar{margin-bottom:10px;gap:8px}.period-control{gap:9px}.segmented button{font-size:12px;padding:8px 11px}.comparison{gap:12px}.comparison .compare-panel{padding:14px}.compare-table th,.compare-table td{padding:10px 5px;font-size:13px}.summary-table tbody th{font-size:12px}.summary-table tbody td{font-size:19px}.compare-heading{gap:10px}.compare-heading h2{font-size:23px}}
@@ -564,3 +563,5 @@ details.supplier-method summary {min-height:44px}
 .evidence-compact a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.case-section .evidence-compact>div{padding:14px 16px}.evidence-compact .evidence-icon{width:36px;height:36px;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.evidence-compact>div{transition:none!important}}
+
+.global-scope .period-select{min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:16px}

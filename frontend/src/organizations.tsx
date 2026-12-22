@@ -5,7 +5,7 @@ import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
 import type {EntityNavigation} from './explorer';
 import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
 
-type Scope={year:2025|2026,filters:Filters};
+type Scope={year:number,filters:Filters};
 type Organization={id:string,name:string};
 type ProfileData={llamados:number,adjudicaciones:number,proveedores:number,ultimo_llamado:string|null,ultima_adjudicacion:string|null,proveedores_top:{nombre:string,proveedor_id:string,adjudicaciones:number}[],categorias:{nombre:string,familia_codigo:number|null,llamados:number}[],modalidades:{nombre:string,llamados:number}[],mensual:{mes:number,llamados:number,adjudicaciones:number}[]};
 const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];

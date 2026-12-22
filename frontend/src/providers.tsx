@@ -5,7 +5,7 @@ import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
 import type {EntityNavigation} from './explorer';
 import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
 
-type Scope={year:2025|2026,filters:Filters};
+type Scope={year:number,filters:Filters};
 type Supplier={id:string,name:string};
 type Breakdown={nombre:string,adjudicaciones:number,organismo_id?:string,familia_codigo?:number|null};
 type ProfileData={adjudicaciones:number,organismos:number,rubros:number,ultima_fecha:string|null,compradores:Breakdown[],categorias:Breakdown[],modalidades:Breakdown[],mensual:{mes:number,adjudicaciones:number}[]};
