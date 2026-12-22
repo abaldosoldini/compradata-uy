@@ -21,8 +21,28 @@
 </head>
 <body>
   <noscript>Compras Públicas UY: observatorio independiente de contratación estatal de Uruguay, desarrollado por Alessandro Baldo. Activá JavaScript para explorar los indicadores.</noscript>
+
   <div id="root"></div>
+
   <script type="module" src="/src/main.tsx"></script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d9e9fadeee584de2ad1b2e9395255ded"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- Cloudflare Web Analytics: solo producción -->
+  <script>
+    if (window.location.hostname === 'compras-publicas-uy.pages.dev') {
+      const script = document.createElement('script');
+
+      script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      script.defer = true;
+
+      script.setAttribute(
+        'data-cf-beacon',
+        '{"token":"d9e9fadeee584de2ad1b2e9395255ded"}'
+      );
+
+      document.head.appendChild(script);
+    }
+  </script>
+  <!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>

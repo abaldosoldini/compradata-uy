@@ -10,7 +10,7 @@ type TenderDetail=Tender&{total_items:number,items:{ordinal:number,codigo:string
 function official(t:Tender){return t.id_fuente&&/^\d+$/.test(t.id_fuente)?'https://www.comprasestatales.gub.uy/consultas/detalle/mostrar-llamado/1/id/'+t.id_fuente:null}
 function SourceLink({tender,compact=false}:{tender:Tender,compact?:boolean}){const url=official(tender);return url?<a className={compact?'tender-source-link':'primary-link'} href={url} target="_blank" rel="noopener noreferrer">{compact?'ARCE ↗':'Ver ficha oficial en ARCE ↗'}</a>:<span className="muted">Enlace no identificado</span>}
 function Status({tender}:{tender:Tender}){return tender.estado==='cancelled'?<span className="tender-status neutral">Cancelado según la fuente</span>:null}
-function Detail({tender,year,onBack,onEntity}:{tender:Tender,year:2025|2026,onBack:()=>void,onEntity:EntityNavigation}){
+function Detail({tender,year,onBack,onEntity}:{tender:Tender,year:number,onBack:()=>void,onEntity:EntityNavigation}){
  const [data,setData]=useState<TenderDetail|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{title.current?.focus()},[tender.ocid]);
@@ -27,7 +27,7 @@ function Detail({tender,year,onBack,onEntity}:{tender:Tender,year:2025|2026,onBa
   </>}
  </div>
 }
-export function Explorer({year,filters,onEntity,onReset}:{year:2025|2026,filters:Filters,onEntity:EntityNavigation,onReset?:()=>void}){
+export function Explorer({year,filters,onEntity,onReset}:{year:number,filters:Filters,onEntity:EntityNavigation,onReset?:()=>void}){
  const [query,setQuery]=useState(''),[submitted,setSubmitted]=useState(''),[results,setResults]=useState<Tender[]>([]),[busy,setBusy]=useState(true),[error,setError]=useState(''),[page,setPage]=useState(0),[hasNext,setHasNext]=useState(false),[tender,setTender]=useState<Tender|null>(null);
  const controller=useRef<AbortController|null>(null);
  const seq=useRef(0),heading=useRef<HTMLHeadingElement>(null);

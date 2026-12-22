@@ -3,9 +3,9 @@ import {rpc} from './services/api';
 import {args,active,type Filters} from './filters';
 import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
 import type {EntityNavigation} from './explorer';
-import {EmptyState} from './empty-state';
+import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
 
-type Scope={year:2025|2026,filters:Filters};
+type Scope={year:number,filters:Filters};
 type Supplier={id:string,name:string};
 type Breakdown={nombre:string,adjudicaciones:number,organismo_id?:string,familia_codigo?:number|null};
 type ProfileData={adjudicaciones:number,organismos:number,rubros:number,ultima_fecha:string|null,compradores:Breakdown[],categorias:Breakdown[],modalidades:Breakdown[],mensual:{mes:number,adjudicaciones:number}[]};
@@ -29,11 +29,11 @@ function Profile({supplier,year,filters,onBack,onEntity,onReturn,onReset}:{suppl
   <button className="text-button supplier-back" onClick={onBack}>← Volver a proveedores</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver al explorador</button>}
   <div className="hero overview-hero analytical-hero"><h1 ref={title} tabIndex={-1}>{supplier.name}</h1><p>Perfil comercial · {year}{active(filters)?' · Según los filtros activos':''}</p></div>
   {error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!data?<p role="status">Cargando perfil comercial…</p>:<>
+  {isZeroCount(data.adjudicaciones)?<section className="panel"><EmptyState message="No hay adjudicaciones activas de este proveedor para el período y los filtros seleccionados." onReset={onReset}/></section>:<>
   <div className="cards supplier-kpis">{[['Adjudicaciones activas',data.adjudicaciones],['Organismos compradores',data.organismos],['Rubros identificados',data.rubros]].map(([label,value])=><section className="panel" key={label}><small>{label}</small><strong className="metric">{fmt(value)}</strong></section>)}</div>
-  {data.adjudicaciones===0?<section className="panel"><EmptyState message="No hay adjudicaciones activas de este proveedor para el período y los filtros seleccionados." onReset={onReset}/></section>:<>
-   <section className="panel supplier-trend"><h2>Evolución mensual de adjudicaciones</h2><p className="muted">Última adjudicación activa: {fmtDate(data.ultima_fecha)}</p>
+   {hasMonthlyActivity(data.mensual)&&<section className="panel supplier-trend"><h2>Evolución mensual de adjudicaciones</h2><p className="muted">Última adjudicación activa: {fmtDate(data.ultima_fecha)}</p>
     <div className="supplier-months" role="list" aria-label="Adjudicaciones activas por mes">{data.mensual.map(m=><div role="listitem" className="supplier-month" key={m.mes}><strong>{fmt(m.adjudicaciones)}</strong><div className="supplier-month-track" aria-hidden="true"><span style={{height:100*m.adjudicaciones/max+'%'}}/></div><small>{months[m.mes-1]}</small></div>)}</div>
-   </section>
+   </section>}
    <div className="supplier-detail-grid">
     <BreakdownPanel title="Principales organismos compradores" rows={data.compradores} total={data.adjudicaciones} onClick={r=>r.organismo_id&&onEntity('organismos',{id:r.organismo_id,name:r.nombre})} footnote={data.organismos>10?'10 organismos con más adjudicaciones, de '+fmt(data.organismos)+' identificados.':undefined}/>
     <div className="supplier-detail-side"><BreakdownPanel title="Modalidades de contratación" rows={data.modalidades} total={data.adjudicaciones}/><BreakdownPanel title="Rubros de las adjudicaciones" rows={data.categorias} total={data.adjudicaciones} normalize footnote="Una decisión puede incluir varios rubros; los recuentos no se suman."/></div>

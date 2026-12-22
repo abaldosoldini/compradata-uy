@@ -1,11 +1,12 @@
+import type {Period} from './periods';
 const repo='https://github.com/abaldosoldini/compradata-uy';
 const stages=[
- ['Fuente','ARCE / OCDS','Descargas oficiales compiladas de 2025 y 2026.'],
+ ['Fuente','ARCE / OCDS','Descargas oficiales compiladas de compras estatales.'],
  ['Procesamiento','Python','Normalización, reconciliación de claves y tratamiento de datos faltantes.'],
- ['Datos e indicadores','PostgreSQL · Supabase','Modelo relacional, consultas SQL y API pública de lectura.'],
+ ['Datos e indicadores','PostgreSQL · PostgREST','Modelo relacional, consultas SQL y API pública de lectura.'],
  ['Producto web','React · TypeScript · ECharts','Exploración interactiva por año y filtros globales; publicación en Cloudflare Pages.']
 ];
-export function About(){return <article className="about">
+export function About({periods}:{periods:Period[]|null}){return <article className="about">
  <section className="project-introduction" aria-labelledby="project-title">
   <h1 id="project-title">Compras Públicas UY</h1>
   <p>Observatorio independiente, gratuito y sin registro para explorar las compras estatales de Uruguay. No es un sitio oficial.</p>
@@ -13,7 +14,8 @@ export function About(){return <article className="about">
  </section>
  <section className="case-section" aria-labelledby="case-heading">
   <div className="case-lead"><div><h2 id="case-heading">De datos abiertos a una herramienta de consulta</h2></div><p>Datos oficiales organizados para empresas, analistas y ciudadanía.</p></div>
-  <dl className="case-stats"><div><dt>Procedimientos reconciliados</dt><dd>161.054</dd></div><div><dt>Ítems de llamados y adjudicaciones</dt><dd>805.982</dd></div><div><dt>Archivos de origen</dt><dd>2025–2026</dd></div></dl>
+  {periods&&<p className="muted">{periods.length?'Períodos publicados: '+periods.map(period=>period.anio).join(', ')+'.':'No hay períodos habilitados.'}</p>}
+  <dl className="case-stats" aria-label="Reconciliación histórica de archivos"><div><dt>Procedimientos reconciliados</dt><dd>161.054</dd></div><div><dt>Ítems de llamados y adjudicaciones</dt><dd>805.982</dd></div><div><dt>Archivos de origen</dt><dd>2025–2026</dd></div></dl>
   <p className="muted">Archivos oficiales 2025–2026, verificados al 20/12/2026. Son totales procesados, no indicadores anuales; la cobertura depende de la fuente.</p>
   <h3>Cómo está construido</h3><ol className="case-pipeline">{stages.map(([name,tech,desc])=><li key={name}><span className="stage-name">{name}</span><strong>{tech}</strong><p>{desc}</p></li>)}</ol>
   <h3>Detrás de los datos</h3><div className="evidence-grid evidence-compact">
