@@ -1,0 +1,41 @@
+# Bloque propuesto para agregar al Caddyfile activo.
+compras-publicas-uy.duckdns.org {
+    @rpc {
+        method POST OPTIONS
+        path_regexp ^/rest/v1/rpc/(buscar_llamados_explorador|buscar_organismos_filtrados|buscar_proveedores_filtrados|obtener_articulos_adjudicados|obtener_articulos_filtrados|obtener_detalle_llamado|obtener_evolucion_mensual|obtener_indicadores_filtrados|obtener_modalidades|obtener_modalidades_por_rubro|obtener_opciones_globales|obtener_periodos_habilitados|obtener_perfil_organismo|obtener_perfil_proveedor|obtener_ranking_organismos|obtener_ranking_proveedores|obtener_resumen)$
+    }
+    @frontend header Origin __FRONTEND_ORIGIN__
+    @preflight method OPTIONS
+
+    handle @rpc {
+        header +Vary Origin
+        header @frontend Access-Control-Allow-Origin "__FRONTEND_ORIGIN__"
+
+        handle @preflight {
+            header @frontend {
+                Access-Control-Allow-Methods "POST, OPTIONS"
+                Access-Control-Allow-Headers "apikey, Content-Type"
+                Access-Control-Max-Age 600
+            }
+            respond 204
+        }
+
+        handle {
+            request_body {
+                max_size 16384
+            }
+            uri strip_prefix /rest/v1
+            reverse_proxy postgrest:3000 {
+                header_down -Access-Control-Allow-*
+                transport http {
+                    dial_timeout 5s
+                    response_header_timeout 30s
+                }
+            }
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}

@@ -2,6 +2,8 @@
 
 Este directorio documenta las entradas; no almacena archivos oficiales de gran tamaño en Git.
 
+El flujo manual recibe compilados OCDS en `incoming/`, conserva los originales aceptados en `archive/` y registra informes en `reports/`. Consultá el [procedimiento de actualización manual](../docs/actualizacion_manual_ocds.md).
+
 ## Archivos de trabajo
 
 - `raw/2026.jsonl` — exportación OCDS de contrataciones de 2026. Confirmar fuente, fecha y cobertura exactas de cada descarga.

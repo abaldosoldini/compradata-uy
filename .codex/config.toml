@@ -1,0 +1,12 @@
+[agents]
+max_threads = 2
+max_depth = 1
+
+[agents.frontend]
+config_file = "agents/frontend.toml"
+
+[agents.backend_data]
+config_file = "agents/backend_data.toml"
+
+[agents.statistics_audit]
+config_file = "agents/statistics_audit.toml"

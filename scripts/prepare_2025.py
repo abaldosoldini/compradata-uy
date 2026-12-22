@@ -5,11 +5,16 @@ Usage: python scripts/prepare_2025.py ARCHIVE.jsonl.gz --out data/processed/2025
 import argparse, collections, gzip, hashlib, json, math
 from pathlib import Path
 from datetime import datetime
+from functools import cache
 from zoneinfo import ZoneInfo
 from decimal import Decimal
 from prepare_2026 import literal, date, item
 
-ZONE = ZoneInfo('America/Montevideo')
+@cache
+def local_zone():
+    return ZoneInfo('America/Montevideo')
+
+
 ORDER = ('organismos','proveedores','procedimientos','llamados','adjudicaciones','adjudicaciones_proveedores','llamados_items','adjudicaciones_items')
 # Items use the original classification code; match the existing official catalog in SQL.
 COLUMNS = {
@@ -30,7 +35,7 @@ TYPES = {
 def year(value, local=False):
     try:
         d=datetime.fromisoformat(value.replace('Z','+00:00'))
-        return d.astimezone(ZONE).year if local else d.year
+        return d.astimezone(local_zone()).year if local else d.year
     except (TypeError,ValueError,AttributeError):return None
 def raw_item(i):
     c=(i.get('classification') or {}).get('id')

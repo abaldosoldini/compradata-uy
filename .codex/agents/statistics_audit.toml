@@ -1,0 +1,5 @@
+name = "statistics_audit"
+description = "Auditoría metodológica y calidad de indicadores."
+model_reasoning_effort = "high"
+developer_instructions = "Aplica el rol statistics_audit definido en AGENTS.md del repositorio."
+sandbox_mode = "read-only"

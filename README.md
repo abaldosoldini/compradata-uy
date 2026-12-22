@@ -46,13 +46,14 @@ La cobertura efectiva, periodicidad y condiciones de reutilización de cada desc
 - [Modalidades por rubro solicitado](docs/modalidades_por_rubro.md)
 - [Calidad de datos](docs/data_quality.md)
 - [Carga histórica de 2025 y metodología de comparación](docs/initial_load_2025.md)
+- [Actualización manual con snapshots OCDS](docs/actualizacion_manual_ocds.md)
 - [Decisiones](docs/decisions.md)
 - [Hoja de ruta](docs/roadmap.md)
 - [Obtención de datos](data/README.md)
 
 ## Stack previsto
 
-Python para lectura, auditoría y transformación de archivos; SQL/PostgreSQL para almacenamiento, agregación e indicadores estadísticos; n8n para automatización de actualizaciones; React, TypeScript y Apache ECharts para la futura interfaz. R queda fuera del MVP y podrá evaluarse para análisis avanzados. Estas elecciones están sujetas a validación de volumen, costo y mantenimiento.
+Python para leer y validar snapshots locales, PostgreSQL para almacenamiento y agregación, y React, TypeScript y Apache ECharts para la interfaz. La actualización se inicia manualmente y requiere revisar una simulación antes de aplicar cambios. La salida JSON permite integrar monitoreo en n8n más adelante.
 
 ## Datos y reproducibilidad
 

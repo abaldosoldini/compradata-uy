@@ -9,3 +9,4 @@
 | 2026-12-20 | No iniciar el frontend ni modificar bases hasta cerrar la auditoría. | Evitar indicadores sin fundamento. | Adoptada |
 | 2026-12-20 | No versionar archivos masivos ni credenciales. | Seguridad y mantenimiento del repositorio. | Adoptada |
 | 2026-12-20 | Utilizar Python y SQL en lugar de R para el MVP. | Reducir complejidad y calcular indicadores directamente en PostgreSQL. | Adoptada |
+| 2026-12-21 | Actualizar manualmente desde compilados OCDS anuales con simulación previa. | Reducir la operación y mantener trazabilidad del original y de los cambios por OCID. El piloto RSS/REST queda disponible por separado. | Adoptada para implementación y pruebas locales |

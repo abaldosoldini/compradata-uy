@@ -1,0 +1,91 @@
+name: compradata-uy-staging
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Define POSTGRES_IMAGE}
+    platform: linux/arm64
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 768m
+    memswap_limit: 768m
+    shm_size: 128m
+    command:
+      - postgres
+      - -c
+      - max_connections=20
+      - -c
+      - shared_buffers=160MB
+      - -c
+      - effective_cache_size=384MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - hash_mem_multiplier=1.0
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - autovacuum_work_mem=32MB
+      - -c
+      - autovacuum_max_workers=2
+      - -c
+      - max_parallel_workers_per_gather=0
+      - -c
+      - max_parallel_maintenance_workers=0
+      - -c
+      - temp_buffers=8MB
+      - -c
+      - temp_file_limit=2GB
+      - -c
+      - max_wal_size=1GB
+      - -c
+      - min_wal_size=128MB
+      - -c
+      - checkpoint_timeout=10min
+    environment:
+      POSTGRES_DB: compradata
+      POSTGRES_USER: compradata_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: [CMD, pg_isready, -U, compradata_bootstrap, -d, compradata]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  postgrest:
+    image: ${POSTGREST_IMAGE:?Define POSTGREST_IMAGE}
+    platform: linux/arm64
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 192m
+    memswap_limit: 192m
+    command: ["/run/secrets/postgrest_conf"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    secrets:
+      - postgrest_conf
+    ports:
+      - "127.0.0.1:${POSTGREST_PORT:-33000}:3000"
+    networks:
+      database: {}
+      proxy: {}
+
+networks:
+  database:
+    internal: true
+  proxy:
+
+volumes:
+  pgdata:
+
+secrets:
+  postgres_password:
+    file: ${POSTGRES_PASSWORD_FILE:?Define POSTGRES_PASSWORD_FILE}
+  postgrest_conf:
+    file: ${POSTGREST_CONFIG_FILE:?Define POSTGREST_CONFIG_FILE}

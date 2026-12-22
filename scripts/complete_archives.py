@@ -14,26 +14,26 @@ from prepare_2026 import literal,date
 def norm_year(value,local=False):
     return year(value,local) if date(value) else None
 
-def records(r,archive,skip):
+def records(r,archive,skip,*,parse_date=date):
     oc=r['ocid']; buyer=r.get('buyer') or {}; t=r.get('tender') or {}; p=t.get('tenderPeriod') or {}
-    sy=norm_year(p.get('startDate'),True)
+    sy=norm_year(p.get('startDate'),True) if skip else None
     awards=r.get('awards') or []
-    proc_reconciled=(bool(t) and sy==archive) or any(norm_year(a.get('date'))==archive for a in awards)
+    proc_reconciled=skip and ((bool(t) and sy==archive) or any(norm_year(a.get('date'))==archive for a in awards))
     call=bool(t) and not (skip and sy==archive)
     include_awards=[a for a in awards if not (skip and norm_year(a.get('date'))==archive)]
     rows=collections.defaultdict(list)
     if skip and proc_reconciled and not call and not include_awards:
         return rows
     if buyer.get('id'): rows['organismos'].append((buyer['id'],buyer.get('name')))
-    rows['procedimientos'].append((oc,buyer.get('id') or None,r.get('id'),date(r.get('date'))))
+    rows['procedimientos'].append((oc,buyer.get('id') or None,r.get('id'),parse_date(r.get('date'))))
     if call:
         start=p.get('startDate'); end=p.get('endDate')
-        rows['llamados'].append((oc,t.get('id'),t.get('title'),t.get('description'),t.get('status'),t.get('procurementMethod'),t.get('procurementMethodDetails'),date(start),date(end),start,end))
+        rows['llamados'].append((oc,t.get('id'),t.get('title'),t.get('description'),t.get('status'),t.get('procurementMethod'),t.get('procurementMethodDetails'),parse_date(start),parse_date(end),start,end))
         for j,i in enumerate(t.get('items') or [],1):
             rows['llamados_items'].append((oc,j,*raw_item(i)))
     for a in include_awards:
         aid=a['id'];d=a.get('date')
-        rows['adjudicaciones'].append((oc,aid,a.get('status'),date(d,True),d))
+        rows['adjudicaciones'].append((oc,aid,a.get('status'),parse_date(d,True),d))
         for s in a.get('suppliers') or []:
             if s.get('id'):
                 rows['proveedores'].append((s['id'],s.get('name')))

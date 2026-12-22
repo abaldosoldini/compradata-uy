@@ -26,10 +26,10 @@ def literal(v):
     if isinstance(v,(int,Decimal)):return str(v) if not isinstance(v,Decimal) or v.is_finite() else 'NULL'
     return "'"+str(v).replace('\x00','').replace("'","''")+"'"
 
-def date(v,only_date=False):
+def date(v,only_date=False,*,max_year=2027):
     try:
         d=datetime.fromisoformat(v.replace('Z','+00:00'))
-        if d.year<2017 or d.year>2027:return None
+        if d.year<2017 or (max_year is not None and d.year>max_year):return None
         return d.date().isoformat() if only_date else d.isoformat()
     except (ValueError,TypeError,AttributeError):return None
 

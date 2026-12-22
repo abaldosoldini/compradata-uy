@@ -1,0 +1,4 @@
+name = "backend_data"
+description = "PostgreSQL, RPC, ETL y seguridad de datos."
+model_reasoning_effort = "medium"
+developer_instructions = "Aplica el rol backend_data definido en AGENTS.md del repositorio."

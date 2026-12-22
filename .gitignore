@@ -2,6 +2,16 @@
 data/raw/
 data/processed/
 data/cache/
+data/incoming/*
+!data/incoming/.gitkeep
+data/archive/*
+!data/archive/.gitkeep
+data/reports/*
+!data/reports/.gitkeep
+.pgpass
+pgpass.conf
+pg_service.conf
+*.sql.gz
 *.jsonl
 *.jsonl.gz
 *.tgz
@@ -11,6 +21,16 @@ data/cache/
 *.db
 *.dump
 *.backup
+*.bak
+backups/
+reports/
+!data/reports/
+!data/reports/.gitkeep
+compradata-inventario.*.txt
+compradata-linea-base*.txt
+compradata-ensayo.*.txt
+compradata-diferencias-*.txt
+compradata-publicacion-*.txt
 
 # Configuración y credenciales
 .env
@@ -20,6 +40,10 @@ data/cache/
 *.key
 *.p12
 credentials.json
+secrets/
+infra/vps/postgrest.conf
+*.kdbx
+*.pfx
 
 # Entornos y artefactos
 .Rhistory
@@ -33,3 +57,8 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+*.log
+*.tmp
+*.swp
+*~
+/bject -First 75

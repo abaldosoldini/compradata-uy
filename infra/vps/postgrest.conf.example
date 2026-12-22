@@ -1,0 +1,7 @@
+# Copy outside the checkout. Set the password for the database login;
+# percent-encode URI-reserved characters.
+db-uri = "postgresql://compradata_authenticator:REPLACE_ME@postgres:5432/compradata"
+db-schemas = "public"
+db-anon-role = "anon"
+db-pool = 4
+server-port = 3000

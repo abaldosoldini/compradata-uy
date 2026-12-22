@@ -1,0 +1,11 @@
+# Overlay propuesto para el proyecto n8n.
+services:
+  caddy:
+    networks:
+      frontend: {}
+      compradata_proxy: {}
+
+networks:
+  compradata_proxy:
+    external: true
+    name: compradata-uy-staging_proxy
