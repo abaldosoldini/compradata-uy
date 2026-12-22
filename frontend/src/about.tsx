@@ -2,7 +2,7 @@ const repo='https://github.com/abaldosoldini/compradata-uy';
 const stages=[
  ['Fuente','ARCE / OCDS','Descargas oficiales compiladas de 2025 y 2026.'],
  ['Procesamiento','Python','Normalización, reconciliación de claves y tratamiento de datos faltantes.'],
- ['Datos e indicadores','PostgreSQL · Supabase','Modelo relacional, consultas SQL y API pública de lectura.'],
+ ['Datos e indicadores','PostgreSQL · PostgREST','Modelo relacional, consultas SQL y API pública de lectura.'],
  ['Producto web','React · TypeScript · ECharts','Exploración interactiva por año y filtros globales; publicación en Cloudflare Pages.']
 ];
 export function About(){return <article className="about">

@@ -10,7 +10,7 @@ import {FilterBar,readFilters,active,args,EMPTY_FILTERS,type Filters} from './fi
 import {Providers} from './providers';
 import {Organizations} from './organizations';
 import {Explorer,type Entity,type EntityNavigation} from './explorer';
-import {EmptyState} from './empty-state';
+import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
 type Year=2025|2026;
 async function annual(year:Year,filters:Filters,signal:AbortSignal):Promise<AnnualData>{
  if(active(filters))return rpc<AnnualData>('obtener_indicadores_filtrados',{p_anio:year,...args(filters)},signal);
@@ -65,14 +65,14 @@ function App(){
    },180);
    return()=>{window.clearTimeout(timer);controller.abort()};
  },[cacheKey,needsAnnual,data,retry]);
- const emptyGeneral=data&&Number(data.summary.llamados)===0&&Number(data.summary.adjudicaciones)===0;
+ const emptyGeneral=data&&isZeroCount(data.summary.llamados)&&isZeroCount(data.summary.adjudicaciones);
  const tabs=[['inicio','General'],['mercado','Productos y servicios'],['modalidades','Modalidades'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){const path=pathFor(t);if(window.location.hash!==('#'+path))window.location.hash=path;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
  const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:Year){setYear(y)}
  return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header className={menuOpen?'navigation-open':''} onKeyDown={e=>{if(e.key==='Escape'&&menuOpen){setMenuOpen(false);menuButton.current?.focus()}}}><button className="brand" onClick={()=>{setMenuOpen(false);go('inicio')}}>Compras Públicas <span>UY</span></button><button ref={menuButton} className="mobile-menu-button" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={()=>setMenuOpen(v=>!v)}><span className="menu-glyph" aria-hidden="true"><i/><i/><i/></span>Menú</button><nav id="main-navigation" aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+pathFor(id)} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''} onClick={()=>setMenuOpen(false)}>{name}</a>)}<a className="nav-contact" href="#contacto" onClick={()=>setMenuOpen(false)}><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>{tab!=='metodologia'&&<><div className="global-scope"><div className="period-bar"><div className="period-control"><span className="period-label">Período</span><div className="segmented" role="group" aria-label="Seleccionar período"><button aria-pressed={year===2026} onClick={()=>chooseYear(2026)}>2026</button><button aria-pressed={year===2025} onClick={()=>chooseYear(2025)}>2025</button></div></div><FilterBar value={filters} onChange={setFilters}/></div></div><div className="notice scope-notice"><span>{`Datos ${year}${year===2026?' · Año en curso':''}${data?.summary.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(data.summary.actualizacion_fuente)+'.':''}`}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div></>}
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Observatorio de contrataciones del Estado</p></div>
- {data&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
+ {data&&!emptyGeneral&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {emptyGeneral&&<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones activas para el período y los filtros seleccionados." onReset={clearFilters}/></section>}
  <section className="year-explore" aria-label={'Explorar compras de '+year}>
  <h2>Explorá los datos</h2>
@@ -84,7 +84,7 @@ function App(){
  ['explorador','Explorador','Buscá llamados y sus fichas']
  ].map(([id,title,description])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b aria-hidden="true">→</b></button>)}</div>
  </section>
- {data&&!emptyGeneral&&<Trend rows={data.monthly} summary={data.summary}/>}
+ {data&&!emptyGeneral&&hasMonthlyActivity(data.monthly)&&<Trend rows={data.monthly} summary={data.summary}/>}
  <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong></span><span aria-hidden="true">→</span></button>
  </div>
@@ -93,7 +93,7 @@ function App(){
  {!data&&!error&&tab!=='explorador'&&tab!=='metodologia'&&tab!=='mercado'&&<p role="status">Cargando indicadores…</p>}
  {tab==='mercado'&&<Market key={cacheKey} year={year} filters={filters} onReset={clearFilters}/>}
  {tab==='modalidades'&&<><SectionIntro title="Modalidades de contratación" year={year} description="Distribución de llamados por modalidad y rubro."/>
- {data&&(Number(data.summary.llamados)===0?<section className="panel"><EmptyState message="No hay llamados registrados con este período y combinación de filtros." onReset={clearFilters}/></section>:<Modalities key={cacheKey} year={year} filters={filters} data={data}/>)}</>}
+ {data&&(data.summary.llamados==null&&!data.modalities.length&&!data.categoryModalities?.length?<p role="status">Distribución de llamados no disponible para esta selección.</p>:isZeroCount(data.summary.llamados)?<section className="panel"><EmptyState message="No hay llamados registrados con este período y combinación de filtros." onReset={clearFilters}/></section>:<Modalities key={cacheKey} year={year} filters={filters} data={data}/>)}</>}
  {tab==='organismos'&&<Organizations key={target?.kind==='organismos'?target.entity.id:'list'} year={year} filters={filters} data={data} onReset={clearFilters} failed={!!error} initial={target?.kind==='organismos'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {tab==='proveedores'&&<Providers key={target?.kind==='proveedores'?target.entity.id:'list'} year={year} filters={filters} data={data} onReset={clearFilters} failed={!!error} initial={target?.kind==='proveedores'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {(tab==='explorador'||explorerVisited)&&<div className="explorer-root" hidden={tab!=='explorador'}><Explorer key={cacheKey} year={year} filters={filters} onEntity={openEntity} onReset={clearFilters}/></div>}
