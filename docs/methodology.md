@@ -23,3 +23,30 @@ Conteos de procedimientos/convocatorias/adjudicaciones, distribución por modali
 ## Validación
 
 Contrastar totales, filtros y fechas de corte con fuentes oficiales cuando los universos sean comparables. Publicar definiciones y exclusiones junto a cada gráfico.
+
+## General: lectura histórica de los indicadores publicados
+
+Los cuatro indicadores se calculan para el año del evento y la selección de
+filtros, no para el estado operativo de las oportunidades al momento de consultar.
+
+| Indicador | Unidad y criterio |
+| --- | --- |
+| Llamados | Llamados registrados por fecha de inicio. |
+| Adjudicaciones | Decisiones por fecha de adjudicación, limitadas a las de estado activo según la fuente normalizada. No equivale a contratos vigentes. |
+| Organismos compradores | Identificadores distintos de organismos con llamados iniciados. No incluye automáticamente organismos que solo adjudicaron llamados de otros períodos. |
+| Proveedores adjudicatarios | Identificadores distintos de proveedores vinculados a las adjudicaciones incluidas. |
+
+Sin filtros, General consulta `obtener_resumen` y `obtener_evolucion_mensual`;
+con filtros, `obtener_indicadores_filtrados` usa los agregados anuales o
+`obtener_indicadores_directos` según el alcance. Las consultas filtradas
+agrupan llamados y adjudicaciones por sus respectivas fechas y cuentan
+organismos y proveedores distintos, sin sumar totales únicos mensuales.
+Los rubros de llamados y adjudicaciones corresponden a sus propios ítems.
+
+El cambio de presentación no modifica el universo de las consultas existentes.
+Contar también decisiones canceladas, pendientes u otros estados requeriría
+definir otro indicador, validar la cobertura de esos estados y revisar
+coherentemente las vistas dependientes, las series temporales y los perfiles.
+Las correcciones posteriores de la fuente pueden revisar los resultados
+históricos. Un cero de una consulta válida representa ausencia de registros
+que cumplen sus criterios, no prueba ausencia del fenómeno en todo el país.

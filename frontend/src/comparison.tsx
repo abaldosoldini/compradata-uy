@@ -5,7 +5,7 @@ export const fmt=(n:unknown)=>n==null?'—':Number(n).toLocaleString('es-UY');
 export const fmtDate=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('/'):'Sin registros';
 export const metrics=[
   ['llamados','Llamados','Iniciados en el período.'],
-  ['adjudicaciones','Adjudicaciones activas','Por fecha de adjudicación.'],
+  ['adjudicaciones','Adjudicaciones','Por fecha, con estado activo en la fuente.'],
   ['organismos','Organismos compradores','Con llamados iniciados.'],
-  ['proveedores','Proveedores adjudicatarios','Con decisiones activas.']
+  ['proveedores','Proveedores adjudicatarios','Distintos, con adjudicaciones incluidas.']
 ] as const;

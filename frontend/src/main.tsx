@@ -19,7 +19,7 @@ async function annual(year:number,filters:Filters,signal:AbortSignal):Promise<An
  if(!summary)throw new Error('No hay datos disponibles para '+year);
  return {summary,monthly,categories,modalities,buyers,suppliers};
 }
-function Trend({rows,summary}:{rows:Row[],summary:Row}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{let cleanup=()=>{};let disposed=false;void import('./charts').then(echarts=>{if(disposed||!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:45,right:20,top:20,bottom:55},xAxis:{type:'category',axisLabel:{color:'#61717D',hideOverlap:true},data:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic']},yAxis:{type:'value',minInterval:1,axisLabel:{color:'#61717D'},splitLine:{lineStyle:{color:'#E3E8EA'}}},series:[{name:'Llamados',type:'bar',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.llamados??null),itemStyle:{color:'#39789C'}},{name:'Adjudicaciones activas',type:'line',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.adjudicaciones??null),itemStyle:{color:'#B2985C'}}]});const o=new ResizeObserver(()=>c.resize());o.observe(ref.current);cleanup=()=>{o.disconnect();c.dispose()}});return()=>{disposed=true;cleanup()}},[rows]);return <section className='panel'><h2>Evolución mensual</h2><p className='muted'>Último llamado: {fmtDate(summary.ultimo_llamado)} · Última adjudicación activa: {fmtDate(summary.ultima_adjudicacion)}<br/>Eventos por fecha de inicio o adjudicación; no son una tasa de éxito.</p><div ref={ref} role="img" aria-label="Evolución mensual de llamados y adjudicaciones activas" style={{height:280}}/><details className="compare-details"><summary>Ver cifras mensuales</summary><table className="compare-table"><thead><tr><th>Mes</th><th>Llamados</th><th>Adjudicaciones</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{String(r.mes).slice(0,7)}</td><td>{fmt(r.llamados)}</td><td>{fmt(r.adjudicaciones)}</td></tr>)}</tbody></table></details></section>}
+function Trend({rows,summary}:{rows:Row[],summary:Row}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{let cleanup=()=>{};let disposed=false;void import('./charts').then(echarts=>{if(disposed||!ref.current)return;const c=echarts.init(ref.current);c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:45,right:20,top:20,bottom:55},xAxis:{type:'category',axisLabel:{color:'#61717D',hideOverlap:true},data:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic']},yAxis:{type:'value',minInterval:1,axisLabel:{color:'#61717D'},splitLine:{lineStyle:{color:'#E3E8EA'}}},series:[{name:'Llamados',type:'bar',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.llamados??null),itemStyle:{color:'#39789C'}},{name:'Adjudicaciones',type:'line',data:Array.from({length:12},(_,i)=>rows.find(r=>Number(String(r.mes).slice(5,7))===i+1)?.adjudicaciones??null),itemStyle:{color:'#B2985C'}}]});const o=new ResizeObserver(()=>c.resize());o.observe(ref.current);cleanup=()=>{o.disconnect();c.dispose()}});return()=>{disposed=true;cleanup()}},[rows]);return <section className='panel'><h2>Evolución mensual</h2><p className='muted'>Último llamado: {fmtDate(summary.ultimo_llamado)} · Última adjudicación incluida: {fmtDate(summary.ultima_adjudicacion)}<br/>Eventos por fecha de inicio o adjudicación. Se incluyen adjudicaciones con estado activo en la fuente; no implica vigencia contractual.</p><div ref={ref} role="img" aria-label="Evolución mensual de llamados y adjudicaciones incluidas" style={{height:280}}/><details className="compare-details"><summary>Ver cifras mensuales</summary><table className="compare-table"><thead><tr><th>Mes</th><th>Llamados</th><th>Adjudicaciones</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{String(r.mes).slice(0,7)}</td><td>{fmt(r.llamados)}</td><td>{fmt(r.adjudicaciones)}</td></tr>)}</tbody></table></details></section>}
 function SectionIntro({title,year,description}:{title:string,year:number,description:string}){return <div className="hero overview-hero analytical-hero"><h1>{title} en {year}</h1><p>{description}</p></div>}
 function Market({year,filters,onReset}:{year:number,filters:Filters,onReset?:()=>void}){
  return <div className="market product-market">
@@ -80,7 +80,7 @@ function App(){
    return()=>{window.clearTimeout(timer);controller.abort()};
  },[cacheKey,needsAnnual,data,retry]);
  const emptyGeneral=data&&isZeroCount(data.summary.llamados)&&isZeroCount(data.summary.adjudicaciones);
- const tabs=[['inicio','General'],['mercado','Productos y servicios'],['modalidades','Modalidades'],['organismos','Organismos'],['proveedores','Proveedores'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
+ const tabs=[['inicio','General'],['modalidades','Modalidades'],['organismos','Organismos'],['proveedores','Proveedores'],['mercado','Productos y servicios'],['explorador','Explorador'],['metodologia','Sobre el proyecto']];
  function go(t:string){const path=pathFor(t);if(window.location.hash!==('#'+path))window.location.hash=path;setTab(t);window.scrollTo({top:0,behavior:'instant'})}
  const openEntity:EntityNavigation=(kind,entity)=>{setTarget({kind,entity});go(kind)};
  function chooseYear(y:number){
@@ -101,18 +101,18 @@ function App(){
  <div className="notice scope-notice"><span>Datos {year}{year===currentYear?' · Año en curso':''}{period.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(period.actualizacion_fuente)+'.':''}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div>
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Observatorio de contrataciones del Estado</p></div>
  {data&&!emptyGeneral&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
- {emptyGeneral&&<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones activas para el período y los filtros seleccionados." onReset={clearFilters}/></section>}
+ {emptyGeneral&&<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones que cumplan los criterios para el período y los filtros seleccionados." onReset={clearFilters}/></section>}
+ {data&&!emptyGeneral&&hasMonthlyActivity(data.monthly)&&<Trend rows={data.monthly} summary={data.summary}/>}
  <section className="year-explore" aria-label={'Explorar compras de '+year}>
  <h2>Explorá los datos</h2>
  <div className="guide year-guide">{[
- ['mercado','Productos y servicios','Qué se adjudica'],
  ['modalidades','Modalidades','Cómo se contrata'],
  ['organismos','Organismos','Quiénes compran'],
  ['proveedores','Proveedores','Quiénes reciben adjudicaciones'],
+ ['mercado','Productos y servicios','Qué se adjudica'],
  ['explorador','Explorador','Buscá llamados y sus fichas']
  ].map(([id,title,description])=><button className="guide-card" key={id} onClick={()=>go(id)}><strong>{title}</strong><span>{description}</span><b aria-hidden="true">→</b></button>)}</div>
  </section>
- {data&&!emptyGeneral&&hasMonthlyActivity(data.monthly)&&<Trend rows={data.monthly} summary={data.summary}/>}
  <div className="overview-resources" aria-label="Metodología">
   <button type="button" onClick={()=>go('metodologia')}><span><strong>Metodología y fuentes</strong></span><span aria-hidden="true">→</span></button>
  </div>
