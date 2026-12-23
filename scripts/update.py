@@ -3,7 +3,6 @@
 import argparse
 from datetime import datetime, timezone
 from decimal import Decimal
-from functools import partial
 import gzip
 import hashlib
 import json
@@ -14,21 +13,17 @@ import subprocess
 import sys
 import tempfile
 
+import historical_reconcile
+
 from complete_archives import records
+from ocds_dates import event_ceiling, event_date, iso_stamp, snapshot_year
 from prepare_2025 import COLUMNS, ORDER
-from prepare_2026 import date
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLES = ORDER[2:]
-KEYS = {
-    'procedimientos': ('ocid',), 'llamados': ('ocid',),
-    'adjudicaciones': ('ocid', 'id_fuente'),
-    'adjudicaciones_proveedores': ('ocid', 'adjudicacion_id', 'proveedor_id'),
-    'llamados_items': ('ocid', 'id_fuente'),
-    'adjudicaciones_items': ('ocid', 'adjudicacion_id', 'id_fuente'),
-}
-OCID = re.compile(r'ocds-yfs5dr-[0-9]+\Z')
+KEYS = historical_reconcile.KEYS
+OCID = re.compile(r'ocds-yfs5dr-[ai]?[0-9]+\Z')
 SNAPSHOT_FILE = re.compile(r'\.jsonl(?:\s*\(\d+\))?(?:\.gz)?\Z', re.IGNORECASE)
 
 
@@ -57,16 +52,38 @@ def json_value(value):
 
 
 def release_year(doc):
-    value = doc.get('date')
-    if not isinstance(value, str) or 'T' not in value:
-        raise ValueError('Fecha de release ausente o inválida')
-    stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
-    if stamp.tzinfo is None or stamp.year < 2017:
-        raise ValueError('Fecha de release sin zona o anterior a OCDS ARCE')
-    return stamp.astimezone(timezone.utc).year
+    return snapshot_year(doc.get('date'))
 
 
-def normalized(doc):
+def normalize_dates(doc, rows, maximum, anomalies):
+    def event(row, entity, field, source_field, *, civil=False):
+        value = row[source_field]
+        normalized, reason = event_date(value, civil, max_year=maximum, require_zone=not civil)
+        row[field] = normalized
+        if reason:
+            anomalies.append({'entity': entity, 'id': row['id_fuente'], 'field': source_field,
+                              'value': value, 'reason': reason, 'severity': 'exclusion'})
+        if not civil:
+            return iso_stamp(normalized)
+        return normalized
+
+    release = iso_stamp(doc['date'])
+    for row in rows['llamados']:
+        start = event(row, 'llamados', 'fecha_inicio', 'fecha_inicio_fuente')
+        end = event(row, 'llamados', 'fecha_fin', 'fecha_fin_fuente')
+        if start and end and end < start:
+            anomalies.append({'entity': 'llamados', 'id': row['id_fuente'], 'field': 'fecha_fin_fuente',
+                              'value': row['fecha_fin_fuente'], 'reason': 'cierre_anterior_al_inicio',
+                              'severity': 'advertencia'})
+    for row in rows['adjudicaciones']:
+        award_day = event(row, 'adjudicaciones', 'fecha_adjudicacion', 'fecha_fuente', civil=True)
+        if award_day and award_day > release.date().isoformat():
+            anomalies.append({'entity': 'adjudicaciones', 'id': row['id_fuente'], 'field': 'fecha_fuente',
+                              'value': row['fecha_fuente'], 'reason': 'adjudicacion_posterior_al_release',
+                              'severity': 'advertencia'})
+
+
+def normalized(doc, *, year=None):
     if doc.get('tag') != ['compiled'] or not isinstance(doc.get('id'), str) or not doc['id']:
         raise ValueError('Se requiere un release compilado identificado')
     if not isinstance(doc.get('ocid'), str) or not OCID.fullmatch(doc['ocid']):
@@ -85,12 +102,27 @@ def normalized(doc):
             members = group.get(field)
             if members is not None and (not isinstance(members, list) or any(not isinstance(row, dict) for row in members)):
                 raise ValueError(f'Lista inválida: {field}')
-            if field == 'suppliers' and any(not isinstance(row.get('id'), (str, int)) or not str(row['id']) for row in members or []):
-                raise ValueError('Proveedor sin ID')
-    rows = records(doc, None, False, parse_date=partial(date, max_year=max(2027, release_year(doc) + 1)))
+    anomalies = []
+    clean_awards = []
+    for award in awards:
+        suppliers = award.get('suppliers') or []
+        valid = [s for s in suppliers if type(s.get('id')) in (str, int) and str(s['id']).strip()]
+        if len(valid) != len(suppliers):
+            anomalies.append({'entity': 'adjudicaciones', 'id': award['id'], 'field': 'suppliers',
+                              'value': [s for s in suppliers if s not in valid],
+                              'reason': 'proveedor_sin_identificador', 'severity': 'advertencia'})
+            award = dict(award, suppliers=valid)
+        clean_awards.append(award)
+    year = release_year(doc) if year is None else year
+    # Las fechas de evento se validan por separado para mantener sus campos fuente.
+    rows = records(dict(doc, awards=clean_awards), None, False, parse_date=lambda *_: None)
     rows['adjudicaciones_proveedores'] = list(dict.fromkeys(rows['adjudicaciones_proveedores']))
-    return {table: [dict(zip(COLUMNS[table].split(','), row, strict=True)) for row in rows.get(table, ())]
-            for table in ORDER}
+    payload = {table: [dict(zip(COLUMNS[table].split(','), row, strict=True)) for row in rows.get(table, ())]
+               for table in ORDER}
+    payload['procedimientos'][0]['fecha_release'] = iso_stamp(doc['date']).isoformat()
+    normalize_dates(doc, payload, event_ceiling(year), anomalies)
+    payload['_source'] = {'release_date': doc['date'], 'release_id': doc['id'], 'anomalies': anomalies}
+    return payload
 
 
 def copy_field(value):
@@ -120,7 +152,7 @@ def read_snapshot(path, stream):
                 seen.add(ocid)
                 year = release_year(doc)
                 years.add(year)
-                payload = json_value(normalized(doc))
+                payload = json_value(normalized(doc, year=year))
             except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
                 if isinstance(ocid, str) and OCID.fullmatch(ocid):
                     stream.write(f'{ocid}\t\\N\t{copy_field(str(error))}\n')
@@ -172,15 +204,16 @@ def digest_sql(expression):
     return f"encode(sha256(convert_to(({expression})::text,'UTF8')),'hex')"
 
 
-def staging_sql(year):
-    chunks = [f"""
-CREATE TEMP TABLE snapshot_scope AS
-SELECT ocid, min(issue) AS issue FROM snapshot_input GROUP BY ocid
-UNION ALL
+def staging_sql(year, historical=False):
+    existing = '' if historical else f"""UNION ALL
 SELECT p.ocid, NULL FROM public.procedimientos p
 WHERE p.fecha_release >= make_timestamptz({year},1,1,0,0,0,'UTC')
   AND p.fecha_release < make_timestamptz({year + 1},1,1,0,0,0,'UTC')
-  AND NOT EXISTS (SELECT FROM snapshot_input i WHERE i.ocid=p.ocid);
+  AND NOT EXISTS (SELECT FROM snapshot_input i WHERE i.ocid=p.ocid)"""
+    chunks = [f"""
+CREATE TEMP TABLE snapshot_scope AS
+SELECT ocid, min(issue) AS issue FROM snapshot_input GROUP BY ocid
+{existing};
 CREATE UNIQUE INDEX ON snapshot_scope(ocid);
 CREATE INDEX ON snapshot_input(ocid);
 ANALYZE snapshot_input;
@@ -258,16 +291,22 @@ CREATE TEMP TABLE snapshot_result AS
 SELECT jsonb_build_object('archivo_sha256','{digest}','anio',{year},
  'base',{identity}, 'plan_sha256',{plan_digest},
  'conteos',(SELECT jsonb_object_agg(classification,n) FROM (SELECT classification,count(*) n FROM snapshot_plan GROUP BY classification) q),
+ 'anomalias',(SELECT coalesce(sum(jsonb_array_length(body->'_source'->'anomalies')),0) FROM snapshot_input),
  'rechazos_sin_ocid',{sql_text(json_value(unknown))}::jsonb) AS report FROM snapshot_plan;
 """
 
 
-def write_sql(digest, year, filename, approved):
-    ledger = (ROOT / 'sql/etl_runs.sql').read_text(encoding='utf-8')
+def refresh_sql():
     refresh = (ROOT / 'sql/refresh_indicadores.sql').read_text(encoding='utf-8')
     refresh = '\n'.join(line for line in refresh.splitlines() if line.startswith('REFRESH MATERIALIZED VIEW '))
     if not refresh:
         raise ValueError('No se encontraron vistas para refrescar')
+    return refresh
+
+
+def write_sql(digest, year, filename, approved):
+    ledger = (ROOT / 'sql/etl_runs.sql').read_text(encoding='utf-8')
+    refresh = refresh_sql()
     chunks = [f"""
 DO $update$ BEGIN
  IF (SELECT report->>'plan_sha256' FROM snapshot_result) <> {sql_text(approved)} THEN
@@ -280,6 +319,8 @@ END $update$;
 SELECT {sql_text(ledger)} WHERE to_regclass('etl.etl_runs') IS NULL OR to_regclass('etl.etl_changes') IS NULL \\gexec
 INSERT INTO etl.etl_runs(sha256,snapshot_year,source_file,plan_sha256,result)
 SELECT '{digest}',{year},{sql_text(filename)},{sql_text(approved)},report FROM snapshot_result;
+SELECT {sql_text(historical_reconcile.source_sql(digest))}
+ WHERE to_regclass('etl.historical_sources') IS NOT NULL \\gexec
 INSERT INTO etl.etl_changes
 SELECT '{digest}',ocid,classification,reason,before_sha,after_sha
 FROM snapshot_plan WHERE classification <> 'sin_cambios';
@@ -330,9 +371,12 @@ COMMIT;
     return ''.join(chunks)
 
 
-def process(db, path, digest, approved=None):
+def process(db, path, digest, approved=None, *, historical=False):
     with tempfile.TemporaryFile(mode='w+', encoding='utf-8', newline='\n') as stream:
         stream.write("BEGIN ISOLATION LEVEL REPEATABLE READ;\nSET LOCAL TIME ZONE 'UTC';\n")
+        if historical:
+            stream.write("SET LOCAL work_mem='4MB';\nSET LOCAL max_parallel_workers_per_gather=0;\n"
+                         "SET LOCAL statement_timeout='600s';\n")
         if approved:
             stream.write("SET LOCAL lock_timeout='15s';\n"
                          'LOCK TABLE ' + ','.join('public.' + t for t in (*ORDER, 'catalogo_articulos')) +
@@ -343,15 +387,42 @@ def process(db, path, digest, approved=None):
         year, unknown = read_snapshot(path, stream)
         if file_sha(path) != digest:
             raise ValueError('El archivo cambió durante la lectura')
-        stream.write(staging_sql(year))
-        stream.write(plan_sql(digest, year, unknown))
-        if approved:
-            stream.write(write_sql(digest, year, path.name, approved))
+        if year <= 2023 and not historical:
+            raise ValueError('Los snapshots hasta 2023 requieren --historical')
+        stream.write(staging_sql(year, historical))
+        if historical:
+            stream.write("""DO $update$ BEGIN
+ IF to_regclass('etl.historical_sources') IS NULL OR to_regclass('etl.historical_decisions') IS NULL THEN
+   RAISE EXCEPTION 'La reconciliación histórica requiere la migración 003';
+ END IF;
+END $update$;
+""")
+            connection = sql_text(os.getenv('PGSERVICE') or os.environ['PGHOST'])
+            stream.write(historical_reconcile.plan_sql(digest, year, unknown, connection, digest_sql,
+                                                       lambda value: sql_text(json_value(value))))
         else:
-            stream.write("SELECT report || jsonb_build_object('estado','simulado') FROM snapshot_result;\n"
-                         "SELECT jsonb_build_object('ocid',ocid,'clase',classification,'motivo',reason,"
-                         "'antes',before_sha,'despues',after_sha) FROM snapshot_plan "
-                         "WHERE classification IN ('rechazado','modificado','ausente') ORDER BY ocid;\nROLLBACK;\n")
+            stream.write(plan_sql(digest, year, unknown))
+        if approved:
+            if historical:
+                stream.write(historical_reconcile.write_sql(digest, year, path.name, approved, COLUMNS,
+                                                           refresh_sql(), sql_text))
+            else:
+                stream.write(write_sql(digest, year, path.name, approved))
+        else:
+            stream.write("SELECT report || jsonb_build_object('estado','simulado') FROM snapshot_result;\n")
+            if historical:
+                stream.write("""SELECT jsonb_build_object('muestra',true,'entidad',entity,'clave',entity_key,
+ 'decision',decision,'campos',conflicts) FROM historical_decisions
+WHERE decision NOT IN ('insertar','conservar') ORDER BY entity,entity_key,decision LIMIT 1000;
+""")
+            else:
+                stream.write("SELECT jsonb_build_object('ocid',ocid,'clase',classification,'motivo',reason,"
+                             "'antes',before_sha,'despues',after_sha) FROM snapshot_plan "
+                             "WHERE classification IN ('rechazado','modificado','ausente') ORDER BY ocid;\n")
+            stream.write("""SELECT jsonb_build_object('muestra_anomalia',true,'ocid',ocid,'fuente',body->'_source')
+FROM snapshot_input WHERE jsonb_array_length(body->'_source'->'anomalies')>0 ORDER BY ocid LIMIT 100;
+""")
+            stream.write('ROLLBACK;\n')
         stream.flush()
         report, *details = db.run(stream)
     if details:
@@ -389,7 +460,10 @@ def main():
         mode.add_argument('--' + option, action='store_true')
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data', help='Directorio local de datos (opcional)')
     parser.add_argument('--file', help='Nombre de un archivo específico en incoming')
+    parser.add_argument('--historical', action='store_true', help='Reconciliación histórica aditiva por entidad')
     args = parser.parse_args()
+    if args.historical and not args.status and not args.file:
+        parser.error('--historical requiere --file para procesar un archivo por lote')
     incoming, archived, reports = (args.data_dir / item for item in ('incoming', 'archive', 'reports'))
     for directory in (incoming, archived, reports):
         directory.mkdir(parents=True, exist_ok=True)
@@ -412,21 +486,23 @@ def main():
         try:
             digest = file_sha(path)
             old = db.ledger(digest)
-            plan = reports / f'plan-{digest}.json'
+            prefix = 'plan-historico' if args.historical else 'plan'
+            plan = reports / f'{prefix}-{digest}.json'
             if old:
                 run = old[0]
-                report = {'estado': 'ya_procesado', 'archivo_sha256': digest, 'modificaciones': 0}
+                report = {'estado': 'ya_procesado', 'archivo_sha256': digest, 'modificaciones': 0,
+                          'modo_original': run['result'].get('modo', 'snapshot')}
                 if args.apply:
                     day = datetime.fromisoformat(run['finished_at']).astimezone(timezone.utc).date().isoformat()
                     report['archivo'] = str(archive(path, archived, digest, run['snapshot_year'], day))
             elif args.dry_run:
-                report = process(db, path, digest)
+                report = process(db, path, digest, historical=args.historical)
                 save_report(reports, plan.name, report)
             else:
                 if not plan.is_file():
                     raise ValueError('Falta la simulación para esta huella. Ejecutá --dry-run primero.')
                 approval = json.loads(plan.read_text(encoding='utf-8'))
-                report = process(db, path, digest, approval['plan_sha256'])
+                report = process(db, path, digest, approval['plan_sha256'], historical=args.historical)
                 report['archivo'] = str(archive(path, archived, digest, report['anio'], report['fecha_archivo']))
             save_report(reports, f'{captured}-{digest[:12]}.json', report)
             print(json_value({k: v for k, v in report.items() if k != 'detalle'}))

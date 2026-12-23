@@ -4,10 +4,10 @@ Usage: python scripts/prepare_2025.py ARCHIVE.jsonl.gz --out data/processed/2025
 """
 import argparse, collections, gzip, hashlib, json, math
 from pathlib import Path
-from datetime import datetime
 from functools import cache
 from zoneinfo import ZoneInfo
 from decimal import Decimal
+from ocds_dates import iso_stamp
 from prepare_2026 import literal, date, item
 
 @cache
@@ -33,10 +33,13 @@ TYPES = {
 'llamados_items':{'ordinal':'integer','cantidad':'numeric'},
 'adjudicaciones_items':{'ordinal':'integer','cantidad':'numeric','precio_unitario':'numeric'}}
 def year(value, local=False):
+    stamp = iso_stamp(value)
+    if stamp is None:
+        return None
     try:
-        d=datetime.fromisoformat(value.replace('Z','+00:00'))
-        return d.astimezone(local_zone()).year if local else d.year
-    except (TypeError,ValueError,AttributeError):return None
+        return stamp.astimezone(local_zone()).year if local else stamp.year
+    except (OverflowError, ValueError):
+        return None
 def raw_item(i):
     c=(i.get('classification') or {}).get('id')
     return i.get('id'),str(c) if c is not None else None,i.get('description'),i.get('quantity'),(i.get('unit') or {}).get('name')

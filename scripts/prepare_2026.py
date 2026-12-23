@@ -1,8 +1,8 @@
 """Generate ordered SQL batches from the ARCE 2026 compiled release archive."""
 import argparse, json, re, sqlite3, tarfile, collections
-from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+from ocds_dates import event_date, LEGACY_EVENT_CEILING
 
 TABLES = {'FAMILIA':'familias','SUBFAMILIA':'subflias','CLASE':'clases','SUBCLASE':'subclases','ART_SERV_OBRA':'art_serv_obra'}
 ORDER = ['organismos','proveedores','catalogo_articulos','procedimientos','llamados','adjudicaciones','adjudicaciones_proveedores','llamados_items','adjudicaciones_items']
@@ -26,12 +26,8 @@ def literal(v):
     if isinstance(v,(int,Decimal)):return str(v) if not isinstance(v,Decimal) or v.is_finite() else 'NULL'
     return "'"+str(v).replace('\x00','').replace("'","''")+"'"
 
-def date(v,only_date=False,*,max_year=2027):
-    try:
-        d=datetime.fromisoformat(v.replace('Z','+00:00'))
-        if d.year<2017 or (max_year is not None and d.year>max_year):return None
-        return d.date().isoformat() if only_date else d.isoformat()
-    except (ValueError,TypeError,AttributeError):return None
+def date(v,only_date=False,*,max_year=LEGACY_EVENT_CEILING):
+    return event_date(v, only_date, max_year=max_year)[0]
 
 def code(v):return str(v) if v is not None else None
 

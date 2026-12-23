@@ -6,6 +6,10 @@ const files = [
   'sql/migrations/001_periodos_historicos.guard.sql',
   'sql/migrations/001_periodos_historicos.up.sql',
   'sql/migrations/001_periodos_historicos.down.sql',
+  'sql/migrations/003_reconciliacion_historica.up.sql',
+  'sql/migrations/003_reconciliacion_historica.down.sql',
+  'sql/migrations/004_publicacion_desde_2015.up.sql',
+  'sql/migrations/004_publicacion_desde_2015.down.sql',
   'sql/tests/periodos_linea_base.sql',
   'sql/tests/periodos_autorizacion.sql',
 ];
@@ -50,3 +54,22 @@ for (const file of files) {
     assert.deepEqual(findArtifacts(sql), []);
   });
 }
+
+test('extending publication adjusts only the year bound of the private procedure', () => {
+  const migration = (name) =>
+    readFileSync(new URL(`../sql/migrations/${name}.sql`, import.meta.url), 'utf-8');
+  const procedure = (sql) => sql.replaceAll('\r\n', '\n')
+    .match(/PROCEDURE publicacion\.configurar_periodo\([\s\S]*?\n\$\$;/u)?.[0];
+  const baseline = procedure(migration('001_periodos_historicos.up'));
+  const up = migration('004_publicacion_desde_2015.up');
+  const down = migration('004_publicacion_desde_2015.down');
+  assert.ok(baseline);
+  assert.equal(procedure(up), baseline.replace('BETWEEN 2017', 'BETWEEN 2015'));
+  assert.equal(procedure(down), baseline);
+  assert.match(up, /CHECK \(anio BETWEEN 2015 AND 9998\)/u);
+  assert.match(down, /CHECK \(anio BETWEEN 2017 AND 9998\)/u);
+  for (const sql of [up, down]) {
+    assert.doesNotMatch(sql, /\bcompradata_api\./u);
+    assert.match(sql, /REVOKE ALL ON PROCEDURE publicacion\.configurar_periodo[^;]+ FROM PUBLIC;/u);
+  }
+});

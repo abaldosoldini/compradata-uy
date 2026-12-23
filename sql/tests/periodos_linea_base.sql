@@ -1,5 +1,13 @@
 \set ON_ERROR_STOP on
 \pset pager off
+\if :{?anio_desde}
+\else
+    \set anio_desde 2025
+\endif
+\if :{?incluir_contratos}
+\else
+    \set incluir_contratos off
+\endif
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL search_path = pg_catalog;
 SET LOCAL statement_timeout = '120s';
@@ -23,7 +31,7 @@ SET LOCAL ROLE anon;
 \pset fieldsep '|'
 \pset tuples_only on
 
-WITH periodos(anio) AS (VALUES (2025),(2026)),
+WITH periodos(anio) AS (SELECT generate_series(:'anio_desde'::integer, 2026)),
 fixtures AS MATERIALIZED (
     SELECT p.anio, l.ocid, l.organismo_id, a.proveedor_id, l.texto_organismo, a.texto_proveedor
     FROM periodos p
@@ -80,6 +88,39 @@ fixtures AS MATERIALIZED (
 SELECT anio, caso, coalesce(jsonb_typeof(datos), 'sql_null'),
        encode(sha256(convert_to(coalesce(datos::text, 'SQL NULL'), 'UTF8')), 'hex')
 FROM respuestas ORDER BY anio, caso COLLATE "C";
+
+\if :incluir_contratos
+-- Firmas y permiso efectivo del rol que usa PostgREST. La huella no incluye OID ni DDL.
+WITH rpc AS (
+    SELECT p.proname AS nombre, pg_get_function_identity_arguments(p.oid) AS identidad,
+           pg_get_function_arguments(p.oid) AS argumentos,
+           pg_get_function_result(p.oid) AS resultado,
+           p.proretset AS devuelve_conjunto, p.provolatile AS volatilidad,
+           p.prosecdef AS seguridad_definidor,
+           has_function_privilege(current_user, p.oid, 'EXECUTE') AS ejecutable
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'compradata_api' AND p.prokind = 'f'
+)
+SELECT 0, 'contrato_rpc:' || nombre || '(' || identidad || ')', 'object',
+       encode(sha256(convert_to(to_jsonb(rpc)::text, 'UTF8')), 'hex')
+FROM rpc ORDER BY nombre COLLATE "C", identidad COLLATE "C";
+
+SELECT 0, 'catalogo_periodos', jsonb_typeof(datos),
+       encode(sha256(convert_to(datos::text, 'UTF8')), 'hex')
+FROM (SELECT compradata_api.obtener_periodos_habilitados() AS datos) catalogo;
+
+-- Algunas copias no tienen la RPC de origen. Si existe, su respuesta también
+-- debe conservarse: completar un llamado puede cambiar el año atribuido.
+SELECT to_regprocedure('compradata_api.obtener_origen_adjudicaciones(integer,integer,text,text)')
+       IS NOT NULL AS incluir_origen \gset
+\if :incluir_origen
+SELECT y.anio, 'origen_adjudicaciones', jsonb_typeof(o.datos),
+       encode(sha256(convert_to(o.datos::text, 'UTF8')), 'hex')
+FROM generate_series(:'anio_desde'::integer, 2026) y(anio)
+CROSS JOIN LATERAL (SELECT compradata_api.obtener_origen_adjudicaciones(y.anio) AS datos) o
+ORDER BY y.anio;
+\endif
+\endif
 
 \echo '=== Fin huellas de respuestas ==='
 ROLLBACK;
