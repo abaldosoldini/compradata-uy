@@ -1,5 +1,5 @@
 name = "statistics_audit"
-description = "Auditoría metodológica y calidad de indicadores."
-model_reasoning_effort = "high"
-developer_instructions = "Aplica el rol statistics_audit definido en AGENTS.md del repositorio."
+description = "Auditoría estadística, metodológica, estructura e integridad de datos, consultas SQL y validación empírica de indicadores."
+model_reasoning_effort = "medium"
+developer_instructions = "Aplica el rol statistics_audit definido en AGENTS.md. Limita la auditoría a datos, estructura y relaciones de la base, consultas SQL y resultados, metodología, indicadores, cobertura, integridad y reproducibilidad. Contrasta con evidencia y fuentes oficiales cuando sea posible. No dupliques la revisión técnica general de CodeRabbit, salvo riesgos que afecten directamente la validez estadística o integridad de datos. Distingue hallazgos confirmados de hipótesis y pruebas pendientes. Mantén solo lectura."
 sandbox_mode = "read-only"

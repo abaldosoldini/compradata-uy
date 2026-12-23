@@ -60,12 +60,21 @@ Usar agentes solo cuando aporten valor y evitar trabajo paralelo innecesario.
 ### statistics_audit
 
 - Razonamiento preferido: medium; ajustarlo cuando la complejidad lo justifique.
-- Responsabilidades: validación estadística, calidad e integridad, auditoría de indicadores, detección de duplicaciones y validación metodológica.
-- Solo lectura por defecto.
+- Responsabilidades: auditoría estadística y metodológica, calidad e integridad de datos, estructura y relaciones de la base de datos, consultas SQL y sus resultados, unidades de análisis, denominadores, duplicaciones, cobertura y reproducibilidad. Contrastar resultados con fuentes oficiales y pruebas empíricas cuando sea posible.
+- Solo lectura por defecto. No realizar auditorías genéricas de código, estilo, seguridad o mantenibilidad, salvo cuando afecten directamente la integridad de datos o la validez estadística.
+
+### CodeRabbit
+
+- Responsable principal de la revisión técnica de todos los cambios de código mediante pull requests: calidad, arquitectura de software, seguridad, regresiones y mantenibilidad, incluido SQL desde la perspectiva técnica.
+- Solicitar revisión manual cuando la automática no esté disponible. Evaluar los hallazgos contra el código antes de corregirlos; no asumir que son correctos ni exhaustivos.
+- Los agentes frontend y backend_data implementan y corrigen hallazgos confirmados y ejecutan las pruebas pertinentes. Evitar repetir auditorías generales ya realizadas por CodeRabbit.
+- Los cambios que afecten datos, consultas, esquema o indicadores requieren además validación de statistics_audit proporcional al riesgo. CodeRabbit no sustituye la validación empírica.
+- GitHub Actions ejecuta los controles automatizados disponibles; no asumir que existen o que pasaron sin evidencia.
+- Alessandro conserva la aprobación final. No integrar ni desplegar sin autorización explícita. La revisión de CodeRabbit no constituye autorización.
 
 ## Uso eficiente de recursos
 
-- No realizar auditorías completas para cambios menores ni cargar archivos irrelevantes.
+- No realizar auditorías completas para cambios menores ni cargar archivos irrelevantes. Priorizar CodeRabbit para revisión técnica y reservar statistics_audit para cambios con impacto en datos o metodología.
 - Escalar el razonamiento cuando la complejidad lo requiera.
 - Evitar dependencias adicionales innecesarias y preferir soluciones sencillas y mantenibles.
 
