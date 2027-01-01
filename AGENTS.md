@@ -82,21 +82,21 @@ CodeRabbit es el revisor técnico automatizado principal del código en PR, incl
 
 Registrá por separado la revisión técnica, la validación estadística y la autorización de Alessandro para integrar o desplegar.
 
-## GitHub Issues y Projects
+## GitHub Issues
 
-Aplicá este flujo cuando la tarea incluya GitHub. Respetá las restricciones de trabajo local. Separá el permiso para implementar del permiso para publicar comentarios o editar el tablero.
+Usá exclusivamente GitHub Issues para planificar y dar seguimiento al trabajo. Respetá las restricciones de trabajo local. Separá el permiso para implementar del permiso para publicar comentarios.
 
-1. Identificá la Issue y leé descripción, criterios, restricciones y comentarios con `gh issue view <número> --repo <propietario>/<repositorio> --json title,body,comments`. Verificá el repositorio de origen antes de sustituir los parámetros.
-2. Antes de editar el proyecto, consultá `gh project view 1`, `gh project field-list 1` y `gh project item-list 1`, cada uno con `--owner <propietario> --format json`. Cubrí todas las páginas según la CLI disponible y contrastá el total. Verificá repositorio y número de Issue. Obtené de esas respuestas los IDs del proyecto, tarjeta, campo Status y opción.
-3. Con autorización explícita para el seguimiento, comentá el inicio y pasá la tarjeta a `Trabajando`. Registrá hitos o bloqueos materiales. Cuando el cambio esté listo para revisión, resumí archivos, pruebas, resultados, limitaciones y pendientes en la Issue y pasá a `En revisión`. Verificá cada escritura.
-4. Si falta la tarjeta, hay permisos insuficientes o falla un comando, comunicá el error sin secretos y el estado real al usuario y, si está autorizado y es posible, en la Issue. Marcar `Hecho` y cerrar la Issue requieren aprobación explícita para cada acción.
+1. Verificá el repositorio de origen y el número de Issue. Leé la descripción, los criterios de aceptación, las restricciones y los comentarios con `gh issue view <número> --repo <propietario>/<repositorio> --json title,body,comments`.
+2. Con autorización explícita para el seguimiento, comentá en la Issue el inicio, los hitos y los bloqueos relevantes. Cuando el cambio esté listo para revisión, resumí allí los archivos afectados, las pruebas, los resultados frente a los criterios de aceptación, las limitaciones y los pendientes. Verificá cada escritura.
+3. Si faltan permisos o falla un comando, informá al usuario del error y del estado real sin exponer secretos. Registralo en la Issue si está autorizado y es posible.
+4. Cerrá la Issue únicamente con aprobación explícita de Alessandro para ese cierre y verificá su estado final.
 
 ## Verificación y entrega
 
 Elegí pruebas proporcionales al riesgo y al alcance autorizado. Revisá sus efectos antes de ejecutarlas. Desde la raíz, según el cambio y con las dependencias disponibles:
 
 - **Documentación**. Verificá rutas, enlaces locales, instrucciones, coherencia con la configuración y formato.
-- **Frontend**. Ejecutá `npm run build --prefix frontend` para TypeScript y Vite. Para períodos, usá `node --test frontend/tests/periods.test.mjs`. Comprobá filtros globales, carga, error, ausencia de resultados, móvil y accesibilidad cuando se vean afectados.
+- **Frontend**. Ejecutá `npm run build --prefix frontend` para TypeScript y Vite. Para períodos, ejecutá `node --test frontend/tests/periods.test.mjs` con Node.js 22.18.0 o posterior. La prueba importa `frontend/src/periods.ts` directamente. Comprobá filtros globales, carga, error, ausencia de resultados, móvil y accesibilidad cuando se vean afectados.
 - **ETL**. Ejecutá las pruebas pertinentes de `python -B -m unittest discover -s scripts -p 'test_*.py'`. Incluí entradas inválidas, conflictos y reintentos cuando corresponda.
 - **SQL y API**. Para períodos, ejecutá `node --test scripts/check-periods-sql.test.mjs`. Usá los casos de `sql/tests/` en un entorno aislado y comprobá RPC con y sin filtros, límites temporales, denegaciones y regresiones en indicadores existentes.
 
