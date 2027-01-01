@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { classifyCutoff, cutoffNotice, readPeriods, selectPeriod } from '../src/periods.ts';
+import { classifyCutoff, cutoffNotice, periodOf, readPeriods, selectPeriod, sourceUpdate, tenderNotice } from '../src/periods.ts';
 
 test('selects the newest year from an unordered response, including a future period', () => {
  const periods = readPeriods([2024, 2031, 2025].map(anio => ({anio, actualizacion_fuente:null})));
@@ -90,6 +90,68 @@ test('supports a future year without code changes', () => {
   'Datos 2031 · Última actualización informada de la fuente: 10/04/2031 (no posterior al cierre anual).');
  assert.equal(cutoffNotice({anio: 2031, actualizacion_fuente: '2032-01-05'}),
   'Datos 2031 · Última actualización informada de la fuente: 05/01/2032 (posterior al cierre anual; no garantiza datos completos).');
+});
+
+const published = readPeriods([
+ {anio: 2019, actualizacion_fuente: null},
+ {anio: 2025, actualizacion_fuente: '2026-12-15'},
+ {anio: 2026, actualizacion_fuente: '2026-12-15'},
+]);
+
+test('finds the published period of a civil date', () => {
+ for (const [fecha, expected] of [
+  ['2019-06-15', 2019],
+  ['2025-01-01', 2025],
+  ['2025-12-31', 2025],
+  ['2026-01-01', 2026],
+  ['2018-12-31', undefined],
+  ['2020-01-01', undefined],
+  [null, undefined],
+  [undefined, undefined],
+  ['', undefined],
+  ['2025-02-30', undefined],
+  ['2025-06', undefined],
+  ['15/06/2025', undefined],
+  ['2025-06-15T00:00:00Z', undefined],
+ ]) assert.equal(periodOf(published, fecha)?.anio, expected, String(fecha));
+ assert.equal(periodOf([], '2025-06-15'), undefined);
+});
+
+test('describes a tender with the metadata of its own period', () => {
+ assert.equal(tenderNotice(published, '2019-06-15'),
+  'Período del llamado: 2019, según su fecha de inicio. Última actualización de la fuente no informada. La actualización se refiere al período del llamado, no a sus adjudicaciones, que tienen su propia fecha y pueden ser de otros años.');
+ assert.doesNotMatch(tenderNotice(published, '2019-06-15'), /15\/12\/2026/);
+ assert.equal(tenderNotice(published, '2025-06-15'),
+  'Período del llamado: 2025, según su fecha de inicio. Última actualización informada de la fuente: 15/12/2026 (posterior al cierre anual; no garantiza datos completos). La actualización se refiere al período del llamado, no a sus adjudicaciones, que tienen su propia fecha y pueden ser de otros años.');
+});
+
+test('reports an unknown tender period as not informed, without another date', () => {
+ for (const fecha of ['2018-06-15', null, '2025-02-30']) assert.equal(tenderNotice(published, fecha),
+  'Período del llamado no informado. Última actualización de la fuente no informada. La actualización se refiere al período del llamado, no a sus adjudicaciones, que tienen su propia fecha y pueden ser de otros años.');
+});
+
+test('shares the source update text between the notice and the tender', () => {
+ for (const period of published) {
+  assert.equal(cutoffNotice(period), `Datos ${period.anio} · ${sourceUpdate(period)}`);
+  assert.ok(tenderNotice(published, `${period.anio}-06-15`).includes(sourceUpdate(period)));
+ }
+});
+
+test('explorer.tsx uses the period of the tender and not the global cut-off', () => {
+ const source = readFileSync(new URL('../src/explorer.tsx', import.meta.url), 'utf8');
+ assert.doesNotMatch(source, /corte_fuente|Datos disponibles al/);
+ assert.match(source, /\{tenderNotice\(periods,data\.fecha\)\}/);
+});
+
+test('explorer.tsx does not present the tender record as complete', () => {
+ const source = readFileSync(new URL('../src/explorer.tsx', import.meta.url), 'utf8');
+ assert.doesNotMatch(source, /Ficha completa/i);
+});
+
+test('about.tsx lists the published periods from metadata', () => {
+ const source = readFileSync(new URL('../src/about.tsx', import.meta.url), 'utf8');
+ assert.match(source, /'Períodos publicados: '\+periods\.map\(period=>period\.anio\)\.join\(', '\)/);
+ assert.doesNotMatch(source, /2015|Períodos publicados:[^'\n]*\d{4}/);
 });
 
 test('main.tsx takes the notice from metadata and not from the system clock', () => {

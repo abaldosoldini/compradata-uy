@@ -2,9 +2,9 @@
 
 **Inteligencia comercial de las contrataciones públicas de Uruguay.**
 
-Compras Públicas UY (antes CompraData UY) es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Su versión actual explora datos de **2025 y 2026** y busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
+Compras Públicas UY (antes CompraData UY) es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Al 01/01/2027 publica los períodos **2015–2026**; la lista vigente es la que muestra la aplicación. Busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
 
-> **Estado:** observatorio público en versión piloto. Consulta de 2025 y 2026 y comparación por intervalos de meses equivalentes, con las entidades normalizadas de ambos archivos oficiales plenamente reconciliadas. La cobertura nacional no está verificada. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
+> **Estado:** observatorio público en versión piloto. La auditoría publicada de reconciliación de claves corresponde a los archivos oficiales 2025 y 2026. La cobertura histórica 2015–2024 está pendiente de validación y la cobertura nacional no está verificada. Publicar un período no acredita que esté completo ni que sea comparable con otros años. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
 
 ## Propósito
 
@@ -20,6 +20,8 @@ Transformar información pública en indicadores comprensibles y trazables para 
 La cobertura efectiva, periodicidad y condiciones de reutilización de cada descarga deben verificarse antes de publicar cifras.
 
 ## Alcance inicial
+
+Plan de partida del proyecto, definido el 20/12/2026. Se conserva como referencia histórica y no describe el alcance actual, resumido al comienzo de este documento.
 
 1. Auditar la estructura y calidad de los datos de 2026.
 2. Comprobar la correspondencia de identificadores OCDS ↔ catálogo ARCE.
