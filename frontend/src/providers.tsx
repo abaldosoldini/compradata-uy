@@ -4,6 +4,7 @@ import {args,active,type Filters} from './filters';
 import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
 import type {EntityNavigation} from './explorer';
 import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
+import {noteFor} from './limitations';
 
 type Scope={year:number,filters:Filters};
 type Supplier={id:string,name:string};
@@ -29,17 +30,17 @@ function Profile({supplier,year,filters,onBack,onEntity,onReturn,onReset}:{suppl
   <button className="text-button supplier-back" onClick={onBack}>← Volver a proveedores</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver al explorador</button>}
   <div className="hero overview-hero analytical-hero"><h1 ref={title} tabIndex={-1}>{supplier.name}</h1><p>Perfil comercial · {year}{active(filters)?' · Según los filtros activos':''}</p></div>
   {error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!data?<p role="status">Cargando perfil comercial…</p>:<>
-  {isZeroCount(data.adjudicaciones)?<section className="panel"><EmptyState message="No hay adjudicaciones activas de este proveedor para el período y los filtros seleccionados." onReset={onReset}/></section>:<>
+  {isZeroCount(data.adjudicaciones)?<section className="panel"><EmptyState message="No encontramos adjudicaciones con este identificador para el año y los filtros elegidos. Algunas empresas tienen más de un identificador: probá buscar por nombre." onReset={onReset}/></section>:<>
   <div className="cards supplier-kpis">{[['Adjudicaciones activas',data.adjudicaciones],['Organismos compradores',data.organismos],['Rubros identificados',data.rubros]].map(([label,value])=><section className="panel" key={label}><small>{label}</small><strong className="metric">{fmt(value)}</strong></section>)}</div>
    {hasMonthlyActivity(data.mensual)&&<section className="panel supplier-trend"><h2>Evolución mensual de adjudicaciones</h2><p className="muted">Última adjudicación activa: {fmtDate(data.ultima_fecha)}</p>
     <div className="supplier-months" role="list" aria-label="Adjudicaciones activas por mes">{data.mensual.map(m=><div role="listitem" className="supplier-month" key={m.mes}><strong>{fmt(m.adjudicaciones)}</strong><div className="supplier-month-track" aria-hidden="true"><span style={{height:100*m.adjudicaciones/max+'%'}}/></div><small>{months[m.mes-1]}</small></div>)}</div>
    </section>}
    <div className="supplier-detail-grid">
     <BreakdownPanel title="Principales organismos compradores" rows={data.compradores} total={data.adjudicaciones} onClick={r=>r.organismo_id&&onEntity('organismos',{id:r.organismo_id,name:r.nombre})} footnote={data.organismos>10?'10 organismos con más adjudicaciones, de '+fmt(data.organismos)+' identificados.':undefined}/>
-    <div className="supplier-detail-side"><BreakdownPanel title="Modalidades de contratación" rows={data.modalidades} total={data.adjudicaciones}/><BreakdownPanel title="Rubros de las adjudicaciones" rows={data.categorias} total={data.adjudicaciones} normalize footnote="Una decisión puede incluir varios rubros; los recuentos no se suman."/></div>
+    <div className="supplier-detail-side"><BreakdownPanel title="Modalidades de contratación" rows={data.modalidades} total={data.adjudicaciones}/><BreakdownPanel title="Rubros de las adjudicaciones" rows={data.categorias} total={data.adjudicaciones} normalize footnote="Una adjudicación puede incluir varios rubros; los recuentos no se suman."/></div>
    </div>
   </>}
-  <details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Decisiones activas, no facturación ni contratos en ejecución. En adjudicaciones compartidas, los rubros no se atribuyen necesariamente a cada proveedor.</p></details>
+  <details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Adjudicaciones activas, no facturación ni contratos en ejecución. En los archivos analizados, cada adjudicación corresponde a un solo proveedor dentro de una compra, cuando la fuente lo informa.</p></details>
   </>}
  </div>
 }
@@ -56,6 +57,7 @@ function SupplierResults({year,filters,data,onSelect,onReset,failed}:Scope&{data
  const ranked=(results??data?.suppliers??[]).filter(r=>r.proveedor_id!=null);
  return <section className="panel scoped-ranking supplier-ranking">
   {data&&<div className="analysis-summary"><div><small>Proveedores distintos</small><strong>{fmt(data.summary.proveedores)}</strong></div><div><small>Adjudicaciones activas</small><strong>{fmt(data.summary.adjudicaciones)}</strong></div><span className="muted">Última adjudicación con proveedor: {fmtDate(data.summary.ultima_adjudicacion_proveedor)}</span></div>}
+  {data&&noteFor(year,'proveedores')&&<p className="data-note">{noteFor(year,'proveedores')}</p>}
   <form className="supplier-search" onSubmit={e=>{e.preventDefault();void search()}}><label htmlFor="supplier-query">Buscar proveedor</label><div><input id="supplier-query" value={query} onChange={e=>setQuery(e.target.value)} maxLength={120} placeholder="Nombre o identificador" /><button type="submit" disabled={busy||query.trim().length<2}>{busy?'Buscando…':'Buscar'}</button>{(results!==null||error||busy)&&<button type="button" className="text-button" onClick={()=>{request.current++;setBusy(false);setResults(null);setError('');setQuery('')}}>Limpiar</button>}</div></form>
   {error&&<p role="alert">{error} <button className="text-button" onClick={()=>void search()}>Reintentar</button></p>}
   <div className="ranking-heading"><h2>{results!==null?'Resultados de búsqueda':'Proveedores por adjudicaciones activas'}</h2><span className="muted">{results!==null?(ranked.length===25?'Primeros 25 resultados para «'+submitted+'»':fmt(ranked.length)+' resultados para «'+submitted+'»'):data?'Mostrando '+fmt(ranked.length)+' de '+fmt(data.summary.proveedores):''}</span></div>
@@ -70,5 +72,5 @@ export function Providers({year,filters,data,initial,onEntity,onReturn,onReset,f
  const heading=useRef<HTMLHeadingElement>(null);
  function select(s:Supplier){setSupplier(s);window.scrollTo({top:0,behavior:'instant'})}
  function back(){setSupplier(null);window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>heading.current?.focus())}
- return <>{supplier&&<Profile supplier={supplier} year={year} filters={filters} onBack={back} onEntity={onEntity} onReturn={onReturn} onReset={onReset}/>}<div className="supplier-list" hidden={!!supplier}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Proveedores adjudicatarios en {year}</h1><p>Ranking y perfiles de adjudicatarios.</p></div><SupplierResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select} onReset={onReset} failed={failed}/><details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Ranking por decisiones activas, no por facturación. Una decisión puede incluir varios proveedores.</p></details></div></>
+ return <>{supplier&&<Profile supplier={supplier} year={year} filters={filters} onBack={back} onEntity={onEntity} onReturn={onReturn} onReset={onReset}/>}<div className="supplier-list" hidden={!!supplier}><div className="hero overview-hero analytical-hero"><h1 ref={heading} tabIndex={-1}>Proveedores adjudicatarios en {year}</h1><p>Ranking y perfiles de adjudicatarios.</p></div><SupplierResults key={year+JSON.stringify(filters)} year={year} filters={filters} data={data} onSelect={select} onReset={onReset} failed={failed}/><details className="compare-details supplier-method"><summary>Cómo interpretar los datos</summary><p className="muted">Ranking por adjudicaciones activas, no por facturación. En los archivos analizados, cada adjudicación corresponde a un solo proveedor dentro de una compra, cuando la fuente lo informa. Una compra con tres proveedores puede sumar tres adjudicaciones.</p></details></div></>
 }

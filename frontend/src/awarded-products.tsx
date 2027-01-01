@@ -55,7 +55,7 @@ export function AwardedProducts({year,filters,onReset}:{year:number,filters:Filt
      {result.articulos.map((r,i)=><tr key={r.codigo}><td><div className="article-name"><span className="article-rank">{page*PAGE+i+1}</span><div>{r.articulo}<small>Código ARCE: {r.codigo}</small></div></div></td><td><div className="product-volume"><strong>{fmt(r.adjudicaciones)}</strong><span className="product-volume-track" aria-hidden="true"><i style={{width:r.adjudicaciones/maxCount*100+'%'}}/></span></div></td></tr>)}
     </tbody></table></div></>:<EmptyState message={result.adjudicaciones===0?"No hay adjudicaciones activas para el período y los filtros seleccionados.":query?"No se encontraron productos ni servicios con ese nombre o código.":"No hay productos ni servicios identificados en el catálogo para esta selección."} onReset={onReset} onClearSearch={query?()=>{setDraft('');search('')}:undefined}/>}
     {result.total_articulos>PAGE&&<div className="article-pagination"><span>Mostrando {fmt(page*PAGE+1)}–{fmt(Math.min((page+1)*PAGE,result.total_articulos))} de {fmt(result.total_articulos)}</span><div><button disabled={page===0} onClick={()=>setPage(p=>p-1)}>Anterior</button><button disabled={(page+1)*PAGE>=result.total_articulos} onClick={()=>setPage(p=>p+1)}>Siguiente</button></div></div>}
-    <p className="muted">Una adjudicación puede incluir varios productos y no confirma su entrega. Cada producto se cuenta una vez por decisión.</p>
+    <p className="muted">Una adjudicación puede incluir varios productos y no confirma su entrega. Cada producto se cuenta una vez por adjudicación.</p>
    </>}
  </section></>
 }
