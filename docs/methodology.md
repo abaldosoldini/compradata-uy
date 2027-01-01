@@ -24,6 +24,12 @@ Conteos de procedimientos/convocatorias/adjudicaciones, distribución por modali
 
 Contrastar totales, filtros y fechas de corte con fuentes oficiales cuando los universos sean comparables. Publicar definiciones y exclusiones junto a cada gráfico.
 
+Se distinguen tres conceptos:
+
+- **Actualización informada de la fuente:** `actualizacion_fuente` de `obtener_periodos_habilitados`. Es un metadato registrado al publicar, que puede ser compartido entre períodos. Para 2025 y 2026 se inicializó con la fecha civil de Montevideo del release más reciente de toda la base; en las publicaciones posteriores la informa el operador, o es nula. Las cargas no la actualizan: requiere ejecutar `configurar_periodo`. El aviso indica si es posterior o no al 31 de diciembre del período, sin usar la fecha del sistema. Si falta o es inválida, se indica que no está informada.
+- **Cobertura temporal observada:** se describe con las fechas de los eventos incluidos. `ultimo_llamado` y `ultima_adjudicacion` son las últimas fechas dentro del año y los filtros seleccionados. No prueban continuidad ni ausencia de eventos posteriores.
+- **Completitud:** no la acredita ninguna de las fechas anteriores. Requiere contrastar los datos con una referencia oficial comparable.
+
 ## General: lectura histórica de los indicadores publicados
 
 Los cuatro indicadores se calculan para el año del evento y la selección de
