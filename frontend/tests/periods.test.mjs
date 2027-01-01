@@ -157,5 +157,5 @@ test('about.tsx lists the published periods from metadata', () => {
 test('main.tsx takes the notice from metadata and not from the system clock', () => {
  const source = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
  assert.doesNotMatch(source, /currentYear|\bDate\b|\bDateTimeFormat\b/);
- assert.match(source, /scope-notice"><span>\{cutoffNotice\(period\)\} La cobertura de las fuentes varía según el período y el organismo\.<\/span>/);
+ assert.match(source, /scope-notice"><span>\{cutoffNotice\(period\)\} La cobertura de las fuentes puede variar entre años, meses y organismos\.<\/span>/);
 });

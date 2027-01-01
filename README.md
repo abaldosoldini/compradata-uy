@@ -10,7 +10,7 @@ Compras Públicas UY (antes CompraData UY) recopila, procesa, organiza y present
 
 Facilitar el acceso a la información pública sobre contrataciones, con indicadores comprensibles y trazables para la ciudadanía y quienes analizan datos. Como objetivo secundario, ayuda a empresas y proveedores a conocer qué compra el Estado, qué organismos compran y con qué modalidades.
 
-El observatorio presenta los registros disponibles en las fuentes, cuya cobertura varía según el período y el organismo. No estima el total de las compras del Estado ni publica montos.
+El observatorio presenta los registros disponibles en las fuentes, cuya cobertura puede variar entre años, meses y organismos. No estima el total de las compras del Estado ni publica montos.
 
 El proyecto también documenta el proceso técnico de construcción de un sistema reproducible.
 

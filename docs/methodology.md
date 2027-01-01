@@ -70,7 +70,7 @@ garantía para cargas futuras: hay que repetir la comprobación en cada una. Ent
 ## Cobertura de las fuentes
 
 El observatorio presenta los registros disponibles en las fuentes. Su cobertura
-varía según el período y el organismo. Las cifras pueden no incluir todas las
-compras del Estado, y una diferencia entre años puede deberse a la fuente y no a
-un cambio en las compras. El sitio lo informa con una aclaración general junto
+puede variar entre años, meses y organismos. Las cifras pueden no incluir todas
+las compras del Estado, y una diferencia entre años o meses puede deberse a la
+fuente y no a un cambio en las compras. El sitio lo informa con una aclaración general junto
 al período seleccionado y en «Sobre el proyecto».

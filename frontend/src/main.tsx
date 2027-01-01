@@ -97,7 +97,7 @@ function App(){
    ?<div className="segmented" role="group" aria-label="Seleccionar período">{periods.map(item=><button type="button" key={item.anio} aria-pressed={year===item.anio} onClick={()=>chooseYear(item.anio)}>{item.anio}</button>)}</div>
    :<select className="period-select" aria-label="Seleccionar período" value={year} onChange={event=>chooseYear(Number(event.target.value))}>{periods.map(item=><option key={item.anio} value={item.anio}>{item.anio}</option>)}</select>}
  </div><FilterBar value={filters} onChange={setFilters}/></div></div>
- <div className="notice scope-notice"><span>{cutoffNotice(period)} La cobertura de las fuentes varía según el período y el organismo.</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div>
+ <div className="notice scope-notice"><span>{cutoffNotice(period)} La cobertura de las fuentes puede variar entre años, meses y organismos.</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div>
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Observatorio de contrataciones del Estado</p></div>
  {data&&!emptyGeneral&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {emptyGeneral&&<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones que cumplan los criterios para el período y los filtros seleccionados." onReset={clearFilters}/></section>}

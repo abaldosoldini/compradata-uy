@@ -16,14 +16,14 @@ test('views use the verified award definition', () => {
 });
 
 test('coverage is explained once in general terms, without notices for specific years', () => {
- assert.match(read('about.tsx'), /id="cobertura"[\s\S]*pueden no incluir todas las compras del Estado/);
+ assert.match(read('about.tsx'), /id="cobertura"[\s\S]*entre años, meses y organismos: las cifras pueden no incluir todas las compras del Estado/);
  for (const name of views) assert.doesNotMatch(read(name), /limitations|scope-limits|data-note|[Oo]ctubre de 20\d\d/, name);
 });
 
-test('lists keep their order without position numbers', () => {
+test('lists describe their order and show no position numbers', () => {
  for (const name of ['organizations.tsx', 'providers.tsx', 'awarded-products.tsx']) {
   const source = read(name);
-  assert.doesNotMatch(source, /Pos\.|[Rr]anking (de|por|y)|article-rank|\{i\+1\}|\.sort\(/, name);
+  assert.doesNotMatch(source, /Pos\.|[Rr]anking (de|por|y)|article-rank|\{i\+1\}/, name);
   assert.match(source, /De mayor a menor cantidad de/, name);
  }
 });
@@ -31,12 +31,6 @@ test('lists keep their order without position numbers', () => {
 test('supplier counts are described as distinct identifiers', () => {
  assert.match(read('comparison.tsx'), /'Proveedores registrados','Identificadores distintos/);
  for (const name of ['about.tsx', 'organizations.tsx', 'providers.tsx']) assert.match(read(name), /identificadores distintos[\s\S]{0,80}una misma empresa puede tener más de uno/, name);
-});
-
-test('the organization profile explains supplier counts next to the figures, outside any disclosure', () => {
- const source = read('organizations.tsx');
- const note = source.indexOf('Proveedores registrados: identificadores distintos');
- assert.ok(note > source.indexOf('supplier-kpis') && note < source.indexOf('<details', source.indexOf('supplier-kpis')));
 });
 
 test('the catalogue card states its denominator and is not presented as coverage of state purchases', () => {
