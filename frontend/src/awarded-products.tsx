@@ -31,12 +31,11 @@ export function AwardedProducts({year,filters,onReset}:{year:number,filters:Filt
  return <>
    {ready&&<div className="product-kpis" aria-label="Resumen de productos y servicios">
     <section className="panel"><small>{query?'Coincidencias de búsqueda':'Productos y servicios distintos'}</small><strong>{fmt(result.total_articulos)}</strong><span>{query?'Nombre o código':'Catálogo ARCE'}</span></section>
-    <section className="panel"><small>Adjudicaciones con catálogo</small><strong>{fmt(result.con_catalogo)}</strong><span>De {fmt(result.adjudicaciones)} adjudicaciones activas</span></section>
-    <section className="panel"><small>Cobertura del catálogo</small><strong>{coverage===null?'—':(coverage<100&&coverage>=99.995?'<100':coverage.toLocaleString('es-UY',{maximumFractionDigits:2}))+' %'}</strong><div className="product-coverage-track" aria-hidden="true"><i style={{width:(coverage??0)+'%'}}/></div></section>
+    <section className="panel"><small>Adjudicaciones con al menos un artículo con código de catálogo</small><strong>{fmt(result.con_catalogo)}</strong><span>{coverage===null?'Sin adjudicaciones activas para el año y los filtros elegidos.':(coverage<100&&coverage>=99.995?'<100':coverage.toLocaleString('es-UY',{maximumFractionDigits:2}))+' % de '+fmt(result.adjudicaciones)+' adjudicaciones activas registradas para el año y los filtros elegidos.'} No mide qué parte de las compras del Estado está incluida.</span></section>
    </div>}
    <section className="panel article-panel" aria-label="Productos y servicios adjudicados">
-   <div className="article-heading"><h2>Ranking de productos y servicios</h2>
-   <p className="muted">Por adjudicaciones activas, no por monto ni unidades.</p></div>
+   <div className="article-heading"><h2>Productos y servicios con más adjudicaciones activas registradas</h2>
+   <p className="muted">De mayor a menor cantidad de adjudicaciones; no mide montos ni unidades.</p></div>
    <div className="article-filters">
     <form className="article-search" onSubmit={e=>{e.preventDefault();search(draft)}}>
       <label>Producto o servicio<input aria-label="Buscar producto o servicio por nombre o código" placeholder="Ej. papel, guantes, limpieza…" value={draft} maxLength={200} onChange={e=>setDraft(e.target.value)}/></label>
@@ -52,7 +51,7 @@ export function AwardedProducts({year,filters,onReset}:{year:number,filters:Filt
       <span className="muted">{fmt(result.total_articulos)} resultados</span>
     </div>
     {result.articulos.length>0?<><p className="muted product-bar-note">Barras relativas al máximo de esta página.</p><div className="article-table-wrap"><table className="article-table product-table"><thead><tr><th>Producto o servicio</th><th>Adjudicaciones activas</th></tr></thead><tbody>
-     {result.articulos.map((r,i)=><tr key={r.codigo}><td><div className="article-name"><span className="article-rank">{page*PAGE+i+1}</span><div>{r.articulo}<small>Código ARCE: {r.codigo}</small></div></div></td><td><div className="product-volume"><strong>{fmt(r.adjudicaciones)}</strong><span className="product-volume-track" aria-hidden="true"><i style={{width:r.adjudicaciones/maxCount*100+'%'}}/></span></div></td></tr>)}
+     {result.articulos.map(r=><tr key={r.codigo}><td><div className="article-name"><div>{r.articulo}<small>Código ARCE: {r.codigo}</small></div></div></td><td><div className="product-volume"><strong>{fmt(r.adjudicaciones)}</strong><span className="product-volume-track" aria-hidden="true"><i style={{width:r.adjudicaciones/maxCount*100+'%'}}/></span></div></td></tr>)}
     </tbody></table></div></>:<EmptyState message={result.adjudicaciones===0?"No hay adjudicaciones activas para el período y los filtros seleccionados.":query?"No se encontraron productos ni servicios con ese nombre o código.":"No hay productos ni servicios identificados en el catálogo para esta selección."} onReset={onReset} onClearSearch={query?()=>{setDraft('');search('')}:undefined}/>}
     {result.total_articulos>PAGE&&<div className="article-pagination"><span>Mostrando {fmt(page*PAGE+1)}–{fmt(Math.min((page+1)*PAGE,result.total_articulos))} de {fmt(result.total_articulos)}</span><div><button disabled={page===0} onClick={()=>setPage(p=>p-1)}>Anterior</button><button disabled={(page+1)*PAGE>=result.total_articulos} onClick={()=>setPage(p=>p+1)}>Siguiente</button></div></div>}
     <p className="muted">Una adjudicación puede incluir varios productos y no confirma su entrega. Cada producto se cuenta una vez por adjudicación.</p>

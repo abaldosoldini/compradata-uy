@@ -67,11 +67,26 @@ estructura observada en esos archivos, no una regla del estándar OCDS ni una
 garantía para cargas futuras: hay que repetir la comprobación en cada una. Entre
 2015 y 2023 hay adjudicaciones sin proveedor.
 
-## Limitaciones publicadas
+## Cobertura de las fuentes
 
-`frontend/src/limitations.ts` reúne los avisos que muestra el sitio, con su
-período, el tipo de evidencia y la condición para retirarlos. Es un registro
-transitorio de hallazgos revisados a mano: no calcula la cobertura ni modifica
-los indicadores. Los avisos distinguen lo comprobado en la base publicada, lo
-observado en los archivos de origen y lo pendiente de validar. Un período sin
-revisión propia muestra un aviso neutro y no hereda los de otros años.
+El observatorio presenta los registros disponibles en las fuentes. Su cobertura
+puede variar entre años, meses y organismos. Las cifras pueden no incluir todas
+las compras del Estado, y una diferencia entre años o meses puede deberse a la
+fuente y no a un cambio en las compras. El sitio lo informa con una aclaración general junto
+al período seleccionado y en «Sobre el proyecto».
+
+### Cambio de alcance a partir de 2024
+
+**Hechos observados en los archivos analizados (2015 a 2026).** Los archivos
+anuales de 2015 a 2023 incluyen compras cuyo identificador, después del prefijo
+`ocds-yfs5dr-`, empieza con la letra `i`. Los de 2024 a 2026 no incluyen ninguna.
+Casi todas corresponden a un grupo reducido de organismos, cuyas adjudicaciones
+activas disminuyen o desaparecen entre 2023 y 2024. Algunos reaparecen en parte
+con identificador numérico.
+
+**Causa no determinada.** Los archivos no explican el cambio. Una hipótesis sin
+comprobar sobre su origen es que esos organismos informaban las compras desde
+sistemas propios; no explica por qué dejaron de incluirse.
+
+**Interpretación.** Una cifra menor o nula desde 2024 no prueba que un organismo
+haya comprado menos. Los totales de 2023 y 2024 no son directamente comparables.
