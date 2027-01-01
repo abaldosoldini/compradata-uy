@@ -38,7 +38,7 @@ filtros, no para el estado operativo de las oportunidades al momento de consulta
 | Indicador | Unidad y criterio |
 | --- | --- |
 | Llamados | Llamados registrados por fecha de inicio. |
-| Adjudicaciones | Decisiones por fecha de adjudicación, limitadas a las de estado activo según la fuente normalizada. No equivale a contratos vigentes. |
+| Adjudicaciones | Adjudicaciones por fecha de adjudicación, limitadas a las de estado activo según la fuente normalizada. En los archivos analizados (2015 a 2026), cada una corresponde a un solo proveedor dentro de una compra, cuando la fuente lo informa. Una compra con tres proveedores puede sumar tres adjudicaciones. No equivale a contratos vigentes. |
 | Organismos compradores | Identificadores distintos de organismos con llamados iniciados. No incluye automáticamente organismos que solo adjudicaron llamados de otros períodos. |
 | Proveedores adjudicatarios | Identificadores distintos de proveedores vinculados a las adjudicaciones incluidas. |
 
@@ -50,9 +50,28 @@ organismos y proveedores distintos, sin sumar totales únicos mensuales.
 Los rubros de llamados y adjudicaciones corresponden a sus propios ítems.
 
 El cambio de presentación no modifica el universo de las consultas existentes.
-Contar también decisiones canceladas, pendientes u otros estados requeriría
+Contar también adjudicaciones canceladas, pendientes u otros estados requeriría
 definir otro indicador, validar la cobertura de esos estados y revisar
 coherentemente las vistas dependientes, las series temporales y los perfiles.
 Las correcciones posteriores de la fuente pueden revisar los resultados
 históricos. Un cero de una consulta válida representa ausencia de registros
 que cumplen sus criterios, no prueba ausencia del fenómeno en todo el país.
+
+## Unidad de adjudicación
+
+Se comprobó en los archivos OCDS anuales de 2015 a 2026: ninguna de sus
+1.204.074 adjudicaciones, en cualquier estado, informa más de un proveedor.
+Cuando informa uno, el identificador de la adjudicación es el del proveedor, y
+un mismo proveedor no se repite dentro de una compra del mismo archivo. Es la
+estructura observada en esos archivos, no una regla del estándar OCDS ni una
+garantía para cargas futuras: hay que repetir la comprobación en cada una. Entre
+2015 y 2023 hay adjudicaciones sin proveedor.
+
+## Limitaciones publicadas
+
+`frontend/src/limitations.ts` reúne los avisos que muestra el sitio, con su
+período, el tipo de evidencia y la condición para retirarlos. Es un registro
+transitorio de hallazgos revisados a mano: no calcula la cobertura ni modifica
+los indicadores. Los avisos distinguen lo comprobado en la base publicada, lo
+observado en los archivos de origen y lo pendiente de validar. Un período sin
+revisión propia muestra un aviso neutro y no hereda los de otros años.
