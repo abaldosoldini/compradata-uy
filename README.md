@@ -1,14 +1,18 @@
 # Compras Públicas UY
 
-**Inteligencia comercial de las contrataciones públicas de Uruguay.**
+**Observatorio informativo de las contrataciones públicas de Uruguay.**
 
-Compras Públicas UY (antes CompraData UY) es un proyecto abierto de ingeniería de datos y análisis estadístico aplicado a la contratación pública uruguaya. Al 01/01/2027 publica los períodos **2015–2026**; la lista vigente es la que muestra la aplicación. Busca facilitar la exploración del mercado público por organismos compradores, modalidades y categorías oficiales de productos, servicios y obras.
+Compras Públicas UY (antes CompraData UY) recopila, procesa, organiza y presenta los datos disponibles sobre las contrataciones públicas de Uruguay. Es un proyecto abierto, independiente y gratuito; no es un sitio oficial. Al 01/01/2027 publica los períodos **2015–2026**; la lista vigente es la que muestra la aplicación. Permite consultar llamados y adjudicaciones por organismo, modalidad, proveedor y categorías oficiales de productos, servicios y obras.
 
 > **Estado:** observatorio público en versión piloto. La auditoría publicada de reconciliación de claves corresponde a los archivos oficiales 2025 y 2026. La cobertura histórica 2015–2024 está pendiente de validación y la cobertura nacional no está verificada. Publicar un período no acredita que esté completo ni que sea comparable con otros años. [Abrir aplicación](https://compras-publicas-uy.pages.dev/).
 
 ## Propósito
 
-Transformar información pública en indicadores comprensibles y trazables para empresas, proveedores, analistas y ciudadanía. El proyecto también documenta el proceso técnico de construcción de un sistema reproducible.
+Facilitar el acceso a la información pública sobre contrataciones, con indicadores comprensibles y trazables para la ciudadanía y quienes analizan datos. Como objetivo secundario, ayuda a empresas y proveedores a conocer qué compra el Estado, qué organismos compran y con qué modalidades.
+
+El observatorio presenta los registros disponibles en las fuentes, cuya cobertura varía según el período y el organismo. No estima el total de las compras del Estado ni publica montos.
+
+El proyecto también documenta el proceso técnico de construcción de un sistema reproducible.
 
 ## Fuentes identificadas
 
@@ -17,7 +21,7 @@ Transformar información pública en indicadores comprensibles y trazables para 
 - **RSS de Compras Estatales:** publicaciones de llamados y actualizaciones; fuente complementaria.
 - **Observatorio de Compras Públicas de ARCE:** referencia metodológica para contrastar definiciones e indicadores.
 
-La cobertura efectiva, periodicidad y condiciones de reutilización de cada descarga deben verificarse antes de publicar cifras.
+La cobertura efectiva, la periodicidad y las condiciones de reutilización de cada descarga se documentan y siguen sujetas a verificación.
 
 ## Alcance inicial
 

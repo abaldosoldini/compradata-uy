@@ -7,5 +7,5 @@ export const metrics=[
   ['llamados','Llamados','Iniciados en el período.'],
   ['adjudicaciones','Adjudicaciones','Por fecha, con estado activo en la fuente.'],
   ['organismos','Organismos compradores','Con llamados iniciados.'],
-  ['proveedores','Proveedores adjudicatarios','Distintos, con adjudicaciones incluidas.']
+  ['proveedores','Proveedores registrados','Identificadores distintos, con adjudicaciones incluidas.']
 ] as const;

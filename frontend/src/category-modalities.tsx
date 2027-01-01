@@ -91,11 +91,6 @@ export function Modalities({year,filters,data}:{year:number,filters:Filters,data
   <section className="panel modality-summary">
    <div className="ranking-heading"><h2>Distribución de llamados por modalidad</h2><span className="muted">Último llamado: {fmtDate(data.summary.ultimo_llamado)}</span></div>
    {error?<p role="alert">No se pudo cargar la distribución. <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!rows?<p role="status">Cargando modalidades…</p>:!total?<p>No hay llamados en esta selección.</p>:<>
-    <div className="modality-kpis">
-     <div><small>Llamados en la distribución</small><strong>{fmt(total)}</strong></div>
-     <div><small>Modalidades registradas</small><strong>{fmt(distribution.filter(([name])=>name!==MISSING).length)}</strong></div>
-     <div><small>Modalidad más frecuente</small><strong className="modality-leader">{distribution[0][0]}</strong><span>{fmtPercent(percentage(distribution[0][1],total))} de los llamados</span></div>
-    </div>
     <div className="modality-ranking" aria-label="Llamados y participación por modalidad">
      {visible.map(([name,count])=><div className="modality-line" key={name}>
       <span className="modality-name">{name}</span><span className="modality-track" aria-hidden="true"><i style={{width:percentage(count,total)+'%',background:COLORS.find(c=>c.name===groupMode(name))?.color}}/></span>
