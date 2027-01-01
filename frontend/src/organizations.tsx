@@ -4,7 +4,6 @@ import {active,args,type Filters} from './filters';
 import {fmt,fmtDate,type AnnualData,type Row} from './comparison';
 import type {EntityNavigation} from './explorer';
 import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
-import {organizationNote} from './limitations';
 
 type Scope={year:number,filters:Filters};
 type Organization={id:string,name:string};
@@ -20,7 +19,6 @@ function OrganizationProfile({organization,year,filters,onBack,onEntity,onReturn
  const [error,setError]=useState('');
  const [retry,setRetry]=useState(0);
  const title=useRef<HTMLHeadingElement>(null);
- const note=organizationNote(year,organization.id);
  const conflict=!!filters.buyer&&filters.buyer!==organization.id;
  const data=result?.key===key?result.data:null;
  useEffect(()=>{title.current?.focus()},[organization.id]);
@@ -29,7 +27,6 @@ function OrganizationProfile({organization,year,filters,onBack,onEntity,onReturn
  return <div className="supplier-profile organization-profile">
   <button className="text-button supplier-back" onClick={onBack}>← Volver a organismos</button>{onReturn&&<button className="text-button supplier-back entity-return" onClick={onReturn}>Volver al explorador</button>}
   <div className="hero overview-hero analytical-hero"><h1 ref={title} tabIndex={-1}>{organization.name}</h1><p>Perfil de compras · {year}{active(filters)?' · Según los filtros activos':''}</p></div>
-  {note&&!conflict&&<p className="data-note">{note}</p>}
   {conflict?<section className="panel"><EmptyState message="El organismo del perfil no coincide con el filtro global de organismo." onReset={onReset}/></section>:error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Reintentar</button></p>:!data?<p role="status">Cargando perfil del organismo…</p>:<>
    {isZeroCount(data.llamados)&&isZeroCount(data.adjudicaciones)?<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones activas para este organismo en la selección actual." onReset={onReset}/></section>:<>
    <div className="cards supplier-kpis">{[['Llamados iniciados',data.llamados],['Adjudicaciones activas',data.adjudicaciones],['Proveedores adjudicatarios',data.proveedores]].map(([label,value])=><section className="panel" key={label}><small>{label}</small><strong className="metric">{fmt(value)}</strong></section>)}</div>

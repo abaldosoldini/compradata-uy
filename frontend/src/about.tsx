@@ -1,5 +1,4 @@
 import type {Period} from './periods';
-import {REVISADO,projectLimitations,type Evidence} from './limitations';
 const repo='https://github.com/abaldosoldini/compradata-uy';
 const stages=[
  ['Fuente','ARCE / OCDS','Descargas oficiales compiladas de compras estatales.'],
@@ -7,15 +6,10 @@ const stages=[
  ['Datos e indicadores','PostgreSQL · PostgREST','Modelo relacional, consultas SQL y API pública de lectura.'],
  ['Producto web','React · TypeScript · ECharts','Exploración interactiva por año y filtros globales; publicación en Cloudflare Pages.']
 ];
-const evidence:[Evidence,string][]=[
- ['produccion','Comprobado en los datos publicados'],
- ['archivos','Observado en los archivos de origen'],
- ['pendiente','Pendiente de validar']
-];
 export function About({periods}:{periods:Period[]|null}){return <article className="about">
  <section className="project-introduction" aria-labelledby="project-title">
   <h1 id="project-title">Compras Públicas UY</h1>
-  <p>Observatorio independiente, gratuito y sin registro para explorar las compras estatales de Uruguay. No es un sitio oficial.</p>
+  <p>Observatorio informativo que recopila, procesa, organiza y presenta los datos disponibles sobre las contrataciones públicas de Uruguay. Es independiente, gratuito y sin registro. No es un sitio oficial.</p>
   <div className="profile-actions"><a className="primary-link" href="#inicio">Explorar el observatorio →</a><a className="secondary-link" href={repo}>Código y documentación →</a></div>
  </section>
  <section className="case-section" aria-labelledby="case-heading">
@@ -46,7 +40,7 @@ export function About({periods}:{periods:Period[]|null}){return <article classNa
   </div>
  </section>
  <section className="case-section methodology" id="fuentes"><h2>Cobertura, metodología y fuentes</h2><p>Los datos proceden de ARCE, recopilados en formato OCDS por el <a href="https://data.open-contracting.org/es/publication/43">Registro de Datos de Open Contracting Partnership</a>. Licencia de Datos Abiertos – Uruguay.</p>
- <details open id="limitaciones"><summary>Limitaciones conocidas</summary><p>Revisión del {REVISADO.split('-').reverse().join('/')}. Son avisos sobre los datos; no modifican los indicadores.</p>{evidence.map(([kind,title])=><section className="limitation-group" key={kind}><h3>{title}</h3><ul>{projectLimitations(kind).map(text=><li key={text}>{text}</li>)}</ul></section>)}</details>
+ <details open id="cobertura"><summary>Cobertura de los datos</summary><p>El observatorio presenta los registros disponibles en las fuentes. Su cobertura varía según el período y el organismo: las cifras pueden no incluir todas las compras del Estado, y una diferencia entre años puede deberse a la fuente y no a un cambio en las compras.</p></details>
  <details open><summary>Qué representan los indicadores</summary><p>Los llamados se cuentan por fecha de inicio (hora de Uruguay) y las adjudicaciones por fecha de adjudicación, incluyendo las que tienen estado activo en la fuente. En los archivos analizados, cada adjudicación corresponde a un solo proveedor dentro de una compra, cuando la fuente lo informa. Una compra con tres proveedores puede sumar tres adjudicaciones. Este estado no confirma vigencia contractual, entrega ni pago. Los organismos son distintos con llamados iniciados; los proveedores son distintos con adjudicaciones incluidas. Son unidades de análisis diferentes. Los rubros pueden superponerse. No se publican montos monetarios ni estimaciones nacionales.</p></details>
  <details><summary>Completitud y valores faltantes</summary><p>La auditoría publicada de las claves de las entidades normalizadas corresponde a los archivos 2025 y 2026. No abarca todos los atributos de OCDS ni todas las compras nacionales. Fechas faltantes o inválidas quedan sin fecha normalizada y fuera de los indicadores anuales. No se imputan modalidades ni códigos de catálogo ausentes. Los artículos se cuentan una vez por adjudicación activa.</p></details>
  <details><summary>Períodos de consulta</summary><p>Los años se definen por fecha del evento, no por fecha de actualización del archivo. Las fechas de últimos eventos se calculan dentro del año seleccionado. El aviso de cada período indica si la última actualización informada de la fuente es posterior al cierre de ese año, o si no está informada; ni esa fecha ni las de los últimos eventos garantizan que los datos estén completos.</p></details>

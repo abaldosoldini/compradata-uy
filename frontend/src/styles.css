@@ -564,12 +564,3 @@ details.supplier-method summary {min-height:44px}
 @media(prefers-reduced-motion:reduce){.evidence-compact>div{transition:none!important}}
 
 .global-scope .period-select{min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
-
-/* Limitaciones de los datos: avisos discretos, siempre visibles y ampliables. */
-main .scope-limits{margin:0 0 12px;padding:0 12px;border-left:3px solid var(--gold);background:var(--surface);color:var(--ink);font-size:13px;line-height:1.45}
-.scope-limits summary{cursor:pointer;min-height:44px;padding:10px 0}
-.scope-limits-more{color:var(--link);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.scope-limits ul,.limitation-group ul{margin:0;padding:0 0 12px 18px}
-.scope-limits li,.limitation-group li{margin:0 0 6px;max-width:85ch}
-main .data-note{margin:6px 0;padding-left:8px;border-left:2px solid var(--gold);color:var(--ink);font-size:12px;line-height:1.45}
-.limitation-group h3{font-size:14px;margin:12px 0 6px}

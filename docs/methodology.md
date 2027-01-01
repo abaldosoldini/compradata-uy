@@ -67,11 +67,10 @@ estructura observada en esos archivos, no una regla del estándar OCDS ni una
 garantía para cargas futuras: hay que repetir la comprobación en cada una. Entre
 2015 y 2023 hay adjudicaciones sin proveedor.
 
-## Limitaciones publicadas
+## Cobertura de las fuentes
 
-`frontend/src/limitations.ts` reúne los avisos que muestra el sitio, con su
-período, el tipo de evidencia y la condición para retirarlos. Es un registro
-transitorio de hallazgos revisados a mano: no calcula la cobertura ni modifica
-los indicadores. Los avisos distinguen lo comprobado en la base publicada, lo
-observado en los archivos de origen y lo pendiente de validar. Un período sin
-revisión propia muestra un aviso neutro y no hereda los de otros años.
+El observatorio presenta los registros disponibles en las fuentes. Su cobertura
+varía según el período y el organismo. Las cifras pueden no incluir todas las
+compras del Estado, y una diferencia entre años puede deberse a la fuente y no a
+un cambio en las compras. El sitio lo informa con una aclaración general junto
+al período seleccionado y en «Sobre el proyecto».
