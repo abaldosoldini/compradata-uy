@@ -11,7 +11,7 @@ import {Providers} from './providers';
 import {Organizations} from './organizations';
 import {Explorer,type Entity,type EntityNavigation} from './explorer';
 import {EmptyState,hasMonthlyActivity,isZeroCount} from './empty-state';
-import {readPeriods,selectPeriod,type Period} from './periods';
+import {cutoffNotice,readPeriods,selectPeriod,type Period} from './periods';
 async function annual(year:number,filters:Filters,signal:AbortSignal):Promise<AnnualData>{
  if(active(filters))return rpc<AnnualData>('obtener_indicadores_filtrados',{p_anio:year,...args(filters)},signal);
  const a={p_anio:year};
@@ -87,7 +87,6 @@ function App(){
   setPreferredYear(y);
   try{localStorage.setItem('compradata-year',String(y))}catch{}
  }
- const currentYear=Number(new Intl.DateTimeFormat('es-UY',{year:'numeric',timeZone:'America/Montevideo'}).format(new Date()));
  return <><a className="skip-link" href="#contenido" onClick={e=>{e.preventDefault();document.getElementById('contenido')?.focus()}}>Saltar al contenido</a><header className={menuOpen?'navigation-open':''} onKeyDown={e=>{if(e.key==='Escape'&&menuOpen){setMenuOpen(false);menuButton.current?.focus()}}}><button className="brand" onClick={()=>{setMenuOpen(false);go('inicio')}}>Compras Públicas <span>UY</span></button><button ref={menuButton} className="mobile-menu-button" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={()=>setMenuOpen(v=>!v)}><span className="menu-glyph" aria-hidden="true"><i/><i/><i/></span>Menú</button><nav id="main-navigation" aria-label="Navegación principal">{tabs.map(([id,name])=><a key={id} href={'#'+pathFor(id)} aria-current={tab===id?'page':undefined} className={tab===id?'selected':''} onClick={()=>setMenuOpen(false)}>{name}</a>)}<a className="nav-contact" href="#contacto" onClick={()=>setMenuOpen(false)}><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Contacto</a></nav></header><main id="contenido" tabIndex={-1}>
  {tab!=='metodologia'&&year===undefined&&(periodError
   ?<section className="panel query-failure" role="alert"><strong>No pudimos cargar los períodos.</strong><button type="button" onClick={()=>{setPeriodError(false);setPeriodRetry(n=>n+1)}}>Reintentar</button></section>
@@ -98,7 +97,7 @@ function App(){
    ?<div className="segmented" role="group" aria-label="Seleccionar período">{periods.map(item=><button type="button" key={item.anio} aria-pressed={year===item.anio} onClick={()=>chooseYear(item.anio)}>{item.anio}</button>)}</div>
    :<select className="period-select" aria-label="Seleccionar período" value={year} onChange={event=>chooseYear(Number(event.target.value))}>{periods.map(item=><option key={item.anio} value={item.anio}>{item.anio}</option>)}</select>}
  </div><FilterBar value={filters} onChange={setFilters}/></div></div>
- <div className="notice scope-notice"><span>Datos {year}{year===currentYear?' · Año en curso':''}{period.actualizacion_fuente?' · Última actualización de la fuente: '+fmtDate(period.actualizacion_fuente)+'.':''}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div>
+ <div className="notice scope-notice"><span>{cutoffNotice(period)}</span><button className="text-button period-source" onClick={()=>{window.location.hash='fuentes'}}>Cobertura y fuentes</button></div>
  {tab==='inicio'&&<><div className="hero overview-hero"><h1>Compras públicas en {year}</h1><p>Observatorio de contrataciones del Estado</p></div>
  {data&&!emptyGeneral&&<div className="cards">{metrics.map(([k,t,d])=><section className="panel" key={k}><small>{t}</small><strong className="metric">{fmt(data.summary[k])}</strong><p className="muted">{d}</p></section>)}</div>}
  {emptyGeneral&&<section className="panel"><EmptyState message="No hay llamados ni adjudicaciones que cumplan los criterios para el período y los filtros seleccionados." onReset={clearFilters}/></section>}
@@ -124,7 +123,7 @@ function App(){
  {data&&(data.summary.llamados==null&&!data.modalities.length&&!data.categoryModalities?.length?<p role="status">Distribución de llamados no disponible para esta selección.</p>:isZeroCount(data.summary.llamados)?<section className="panel"><EmptyState message="No hay llamados registrados con este período y combinación de filtros." onReset={clearFilters}/></section>:<Modalities key={cacheKey} year={year} filters={filters} data={data}/>)}</>}
  {tab==='organismos'&&<Organizations key={target?.kind==='organismos'?target.entity.id:'list'} year={year} filters={filters} data={data} onReset={clearFilters} failed={!!error} initial={target?.kind==='organismos'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
  {tab==='proveedores'&&<Providers key={target?.kind==='proveedores'?target.entity.id:'list'} year={year} filters={filters} data={data} onReset={clearFilters} failed={!!error} initial={target?.kind==='proveedores'?target.entity:undefined} onEntity={openEntity} onReturn={explorerVisited?()=>go('explorador'):undefined}/>}
- {(tab==='explorador'||explorerVisited)&&<div className="explorer-root" hidden={tab!=='explorador'}><Explorer key={cacheKey} year={year} filters={filters} onEntity={openEntity} onReset={clearFilters}/></div>}
+ {(tab==='explorador'||explorerVisited)&&<div className="explorer-root" hidden={tab!=='explorador'}><Explorer key={cacheKey} year={year} periods={periods} filters={filters} onEntity={openEntity} onReset={clearFilters}/></div>}
  </>}
  {tab==='metodologia'&&<About periods={periods}/>}
  <footer><div><p>Compras Públicas · Iniciativa independiente · Datos abiertos ARCE / OCDS</p><p className="footer-credit">Desarrollado por <button className="text-button" onClick={()=>{window.location.hash='contacto'}}>Alessandro Baldo</button></p></div><button className="text-button" onClick={()=>go('metodologia')}>Metodología y fuentes →</button></footer></main></>

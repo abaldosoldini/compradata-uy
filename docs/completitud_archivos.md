@@ -40,4 +40,4 @@ Claves: OCID en procedimientos/llamados; OCID + ID de adjudicación en adjudicac
 | 2025 | 28.738 | 105.933 | 105.810 |
 | 2026 | 23.195 | 91.671 | 91.578 |
 
-2026 no está cerrado. El comparador conserva intervalos equivalentes y excluye el mes incompleto. Reconciliación aditiva: `scripts/complete_archives.py`, con opción `--skip-reconciled` específica de los cohortes certificados previamente; únicamente usarla con los archivos verificados y los grupos ya certificados. Recalcular las cachés usando `sql/refresh_indicadores.sql`.
+Al 20/12/2026, el año 2026 no estaba cerrado. El comparador disponible entonces conservaba intervalos equivalentes y excluía el mes incompleto; después se retiró de la aplicación pública. Reconciliación aditiva: `scripts/complete_archives.py`, con opción `--skip-reconciled` específica de los cohortes certificados previamente; únicamente usarla con los archivos verificados y los grupos ya certificados. Recalcular las cachés usando `sql/refresh_indicadores.sql`.
