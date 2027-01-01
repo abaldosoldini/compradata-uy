@@ -564,4 +564,121 @@ details.supplier-method summary {min-height:44px}
 @media(max-width:760px){.case-section .evidence-compact>div{padding:14px 16px}.evidence-compact .evidence-icon{width:36px;height:36px;margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.evidence-compact>div{transition:none!important}}
 
+/* Navigation groups and readable global scope; retain the existing palette. */
+#root>header nav .nav-group{min-width:0;width:100%}
+#root>header nav .nav-group h2{margin:6px 12px 4px;color:var(--muted);font-family:var(--font-data);font-size:11px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;line-height:1.4}
+#root>header nav .nav-group-links{display:grid;gap:3px;min-width:0}
+#root>header nav .nav-group a{min-height:42px;overflow-wrap:normal}
+#root>header nav .nav-group+.nav-group{border-top:1px solid var(--rule);padding-top:9px}
+#root>header nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main .global-scope .period-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+main .global-scope .period-control{min-width:0;flex-wrap:wrap;width:auto}
+main .scope-filter-toggle{justify-self:end;min-height:44px}
+main .scope-selection{grid-column:1/-1;min-width:0}
+main .scope-selection-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+main .scope-status{color:var(--muted);font-size:12px;font-weight:600}
+main .scope-reset{min-height:44px;font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+main .scope-chips{display:flex;flex-wrap:wrap;align-items:stretch;overflow:visible;max-width:none;gap:7px;padding:0;margin:0 0 3px;list-style:none}
+main .scope-chips:not(:empty){padding:0}
+main .scope-chip{height:auto;max-width:100%;min-height:44px;flex:0 1 auto;padding:5px 3px 5px 10px;font-size:13px;line-height:1.35;align-items:center}
+main .scope-chip>span{display:grid;gap:2px;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;padding:1px 0}
+main .scope-chip small{font-size:11px;font-weight:600;color:var(--muted)}
+main .scope-chip strong{font-size:13px;font-weight:650}
+main .scope-chip button{min-height:44px;min-width:44px;font-size:21px;padding:0;flex:none}
+main .scope-filter-panel{margin:0;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:end;max-height:none}
+main .scope-filter-panel .scope-instructions{font-size:12px;line-height:1.45}
+main .scope-fields label{font-size:12px}
+main .scope-fields select{min-height:44px}
+main .scope-panel-actions .scope-done{min-height:44px}
+main .scope-method{margin:12px 0 18px;color:var(--muted);font-size:13px;line-height:1.55;max-width:100%}
+main .scope-method summary{cursor:pointer;color:var(--link);font-weight:650;min-height:44px;display:list-item;padding:10px 0}
+main .scope-method p{margin:0 0 6px;max-width:75ch}
+main .scope-method button{min-height:44px}
+@media(min-width:1000px){
+ #root>header nav{gap:10px;flex:0 0 auto}
+ #root>header nav .nav-group h2{margin-left:13px}
+}
+@media(max-width:999px){
+ #root>header.navigation-open nav{display:grid;grid-template-columns:1fr;gap:8px}
+ #root>header nav .nav-group-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root>header nav .nav-group a{min-height:44px}
+ main .global-scope .period-label{display:inline}
+ main .scope-filter-panel{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible}
+ main .scope-chips{display:grid;grid-template-columns:minmax(0,1fr)}
+ main .scope-chip{justify-content:space-between;max-width:100%}
+ main .scope-panel-actions{justify-content:flex-end}
+}
+@media(max-width:350px){
+ main .global-scope .period-control{gap:3px}
+ main .global-scope .period-label{display:block;width:100%}
+ main .scope-filter-toggle{font-size:12px;padding:6px}
+}
+
 .global-scope .period-select{min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+
+/* Main sections, compact sticky filter controls and observatory landing. */
+#root>header nav{display:flex;flex-direction:column;gap:6px}
+#root>header nav a{min-height:44px}
+main .consultation-nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;border:0;padding:0 0 12px;margin:0 0 8px}
+main .consultation-nav a{color:var(--ink);padding:9px 12px;border-radius:6px;border:1px solid var(--rule);font-size:13px;text-decoration:none;min-height:40px;display:flex;align-items:center}
+main .consultation-nav a.selected{background:var(--ink);color:white;border-color:var(--ink)}
+main .global-scope,main .global-scope.has-active-scope,main .global-scope:has(.scope-filter-toggle[aria-expanded=true]){position:sticky;top:0;z-index:9;background:var(--paper)}
+main .global-scope .period-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+main .global-scope .scope-selection{max-height:64px;overflow:auto;overscroll-behavior:contain}
+main .global-scope .scope-selection-head{min-height:24px}
+main .global-scope .scope-reset{min-height:28px}
+main .global-scope .scope-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;max-height:42px}
+main .global-scope .scope-chip{min-height:34px;max-width:260px;flex-shrink:0;padding:2px 3px 2px 8px}
+main .global-scope .scope-chip>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main .global-scope .scope-chip small{display:none}
+main .global-scope .scope-chip button{min-height:30px;min-width:32px}
+main .global-scope .scope-filter-panel{max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+main .observatory-intro{margin-bottom:24px}
+main .observatory-period{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+main .observatory-period h2{font-size:22px;margin:0}
+main .observatory-period .period-bar{margin:0}
+main .observatory-context{color:var(--muted);font-size:14px;margin:14px 0}
+#root>main .general-kpis{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;border:0;margin:0 0 20px}
+main .general-kpis .panel{display:flex;flex-direction:column;justify-content:center;gap:6px;background:#fff;border:1px solid var(--rule);border-radius:7px;padding:18px;min-height:118px}
+main .general-kpis .metric{margin:0;font-variant-numeric:tabular-nums;color:var(--ink)}
+main .general-kpis small{font-weight:600;line-height:1.35}
+main .observatory-cta{text-align:center;padding:24px 0}
+main .observatory-cta h2{font-size:22px}
+main .observatory-cta button{min-height:44px;font-weight:650}
+main .observatory-source{font-size:12px;text-align:center;color:var(--muted);line-height:1.6}
+main .tool-controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.5fr);gap:12px;margin:16px 0;align-items:start}
+.tool-controls fieldset{min-width:0;margin:0;border:1px solid var(--rule);border-radius:6px;padding:8px}
+.tool-years{display:flex;flex-wrap:wrap;gap:8px}
+.tool-years label{display:flex;align-items:center;gap:4px}
+.tool-years input{min-height:0;flex:none}
+.tool-controls>label{display:grid;gap:8px;font-weight:600;font-size:13px}
+.tool-controls select{min-width:0;max-width:100%;min-height:44px;padding:8px;border:1px solid var(--rule);border-radius:6px;font:inherit;background:white;color:var(--ink)}
+main .tool-scope{position:static!important;margin:12px 0}
+.heatmap-scroll{overflow-x:auto;max-width:100%;margin-top:14px}
+.seasonality-table{min-width:750px}
+.seasonality-table th,.seasonality-table td{font-size:12px;text-align:right;padding:8px}
+.coverage-list{font-size:12px;color:var(--muted);line-height:1.6;padding-left:20px}
+@media(max-width:999px){
+ #root>header:not(.navigation-open) nav{display:none}
+ #root>header.navigation-open nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ main .global-scope .scope-selection{max-height:38px}
+ main .global-scope .scope-chips{display:none}
+ main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-selection{max-height:80px}
+ main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-chips{display:flex}
+ main .global-scope .period-label{display:none}
+ main .global-scope .scope-filter-toggle{white-space:nowrap}
+ #root>main .general-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ main .general-kpis .panel{min-height:100px;padding:12px}
+ main .tool-controls{grid-template-columns:1fr}
+ main .observatory-period .period-control{width:auto}
+}
+
+main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-selection{max-height:100px}
+main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-chips{display:flex;flex-wrap:wrap;max-height:none;overflow:visible}
+main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-chip{max-width:100%;flex-shrink:1}
+main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-chip>span{white-space:normal;overflow-wrap:anywhere}
+main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-chip small{display:block}
+@media(max-height:500px){
+ main .global-scope:has(.scope-filter-toggle[aria-expanded=true]) .scope-selection{max-height:48px}
+ main .global-scope .scope-filter-panel{max-height:36dvh}
+}
